@@ -17,7 +17,7 @@ There is no takeaway flow or online payment integration in the current scope. Do
 
 The system is planned to include these five capability groups:
 
-1. **Online ordering** — customer cart and checkout, item sizes/customizations, notes, coupons, delivery address and delivery fee.
+1. **Online ordering** — customer cart and checkout, item sizes/customizations, notes, admin-managed time-limited product offers/discounts, delivery address and delivery fee.
 2. **Kitchen Display System (KDS)** — kitchen queue and preparation states, with real-time updates when justified.
 3. **Table management** — table capacity and availability, reservations, table status and QR menu support.
 4. **Delivery management** — delivery assignment, delivery lifecycle and delivery performance/history.
@@ -98,7 +98,7 @@ These findings are an initial review, not a claim that every related edge case h
 
 1. Backend stabilization and architecture boundaries.
 2. Order management and lifecycle.
-3. Food customization and coupons.
+3. Food customization and admin-managed product offers.
 4. Table and reservation management.
 5. Kitchen Display System.
 6. Delivery management.
