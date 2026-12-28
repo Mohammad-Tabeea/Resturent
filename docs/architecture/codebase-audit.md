@@ -124,9 +124,18 @@ The following migration work has since been committed to this feature branch:
 - Added migrations for active table assignments, cash payments, order status history, delivery assignments, and reservations.
 - Removed the redundant malformed `password_resets` migration because `config/auth.php` already points to Laravel's correctly structured `password_reset_tokens` table.
 
+## Current implementation status
+
+- Schema migrations and core persistence models are in place on the feature branch.
+- Guest cart ownership is represented by a hashed session token; the application must still implement secure token lifecycle, session-cart merge, and authorization.
+- Reservation persistence is in place; overlap prevention still requires a transactional application service that locks the target table row.
+- Active table assignment uniqueness is enforced by the schema; order creation/completion/cancellation use cases still need to create and release assignments atomically.
+- Payment idempotency and one-payment-per-order uniqueness are represented in the schema; the cash collection use case and its tests are not implemented yet.
+
 ## Remaining verification and non-actions
 
 - The migrations have not yet been executed against MySQL or SQLite; fresh migration and rollback verification is still required.
-- Existing Eloquent models, controllers, seeders, routes, and Blade views still need to be aligned with the new schema before the application can be considered runnable on this branch.
+- Core Eloquent models for carts, cart items, orders, order items, restaurant tables, users, active table assignments, payments, order status history, delivery assignments, and reservations have now been aligned/added. The order/cart controllers and services, route authorization, and Blade views still need to be updated before the application can be considered runnable on this branch.
+- System role/table seeders have been made idempotent and aligned with the revised table schema; fixed-user-ID role assignment is no longer invoked by the default DatabaseSeeder.
 - No database reset or runtime data operation was executed.
 - No changes were made to `main`.
