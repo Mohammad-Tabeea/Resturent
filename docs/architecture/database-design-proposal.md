@@ -153,13 +153,14 @@ This supports assignment and delivery performance without placing courier-specif
 
 Offers are real, time-limited product discounts managed by an administrator through the control panel; they are not display-only promotions and are not coupon codes.
 
-- An offer targets a specific food/product and defines a percentage discount only (no fixed-amount discount), constrained to the inclusive range 1–99%, start timestamp, end timestamp, and administrative activation/cancellation state. A 100% discount is not permitted.
+- An offer targets a specific food/product and defines a percentage discount only (no fixed-amount discount), constrained to the inclusive range 1–99%, an end timestamp/duration, and an administrative activation/cancellation state. A 100% discount is not permitted.
 - The offer applies uniformly to every available size of the targeted food. At checkout, calculate the percentage against the selected size's current server-side price; do not require a separate offer per size.
-- At most one offer may be active or scheduled with an overlapping validity interval for the same product. Offers for different products may run concurrently.
-- The administrator may cancel an offer before its scheduled end. Cancellation takes effect immediately for subsequent checkouts; it does not delete the offer record.
+- Offers are activated manually by the administrator. Activation starts the offer immediately; future scheduled activation is not supported in the current scope.
+- At most one offer may be active for a product at a time. Offers for different products may run concurrently.
+- The administrator may cancel an active offer before its planned end. Cancellation takes effect immediately for subsequent checkouts; it does not delete the offer record.
 - Checkout must determine offer eligibility and calculate the discount on the server. Client-submitted prices or discount amounts are never authoritative.
 - The order must preserve immutable purchase-time snapshots: original unit price, applied offer/discount details, discounted unit price, and resulting line/order totals. Cancelling or editing an offer later must never change an existing order or receipt.
-- Enforce the no-overlap rule in the application/domain layer within a transaction, with appropriate locking to prevent concurrent administrators from creating overlapping offers for the same product. Add a database constraint only if it can express the interval rule correctly on the selected database engine; a simple unique product key is insufficient because non-overlapping historical offers must be allowed.
+- Enforce the one-active-offer-per-product rule in the application/domain layer within a transaction, with appropriate locking to prevent concurrent administrators from activating competing offers for the same product. Add a database constraint only if it can express the interval rule correctly on the selected database engine; a simple unique product key is insufficient because non-overlapping historical offers must be allowed.
 - Keep cancelled and expired offers for audit/reporting. Do not physically delete offer history through ordinary admin workflows.
 - Whether an offer applies to an already-open cart is resolved at checkout: the current valid offer and current server-side catalog price are re-evaluated when the order is created.
 
