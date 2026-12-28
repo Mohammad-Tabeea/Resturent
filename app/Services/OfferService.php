@@ -43,7 +43,7 @@ class OfferService
             Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
             $lockedOffer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
 
-            if ($lockedOffer->is_active) {
+            if ($lockedOffer->is_active || $lockedOffer->cancelled_at !== null) {
                 throw ValidationException::withMessages([
                     'offer' => 'Deactivate the offer before editing it.',
                 ]);
@@ -68,7 +68,7 @@ class OfferService
 
             $offer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
 
-            if ($offer->is_active) {
+            if ($offer->is_active || $offer->cancelled_at !== null) {
                 throw ValidationException::withMessages([
                     'offer' => 'This offer is already active.',
                 ]);
@@ -84,9 +84,10 @@ class OfferService
                 ->where('is_active', true)
                 ->where('id', '!=', $offer->id)
                 ->whereHas('foods', fn ($query) => $query->where('foods.id', $foodId))
-                ->where(function ($query) {
-                    $query->whereNull('end_date')->orWhere('end_date', '>', now());
-                })
+                ->whereNotNull('start_date')
+                ->where('start_date', '<=', now())
+                ->whereNotNull('end_date')
+                ->where('end_date', '>', now())
                 ->exists();
 
             if ($conflict) {
