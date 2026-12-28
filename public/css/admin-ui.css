@@ -47,3 +47,6 @@ body{background:var(--admin-paper)!important;color:var(--admin-ink);font-family:
 @media(max-width:680px){.admin-sidebar{position:static;width:100%;height:auto;padding:14px}.admin-brand{padding:0 8px 12px}.admin-nav{display:flex;overflow-x:auto}.admin-nav-label,.admin-sidebar-bottom{display:none}.admin-nav a{white-space:nowrap;padding:9px 11px}.admin-main{margin-left:0}.admin-topbar{height:62px;padding:0 16px}.admin-content{padding:18px 14px}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-content .card-body{padding:17px}}
 
 .admin-content .card a{color:inherit}.admin-content a.card:hover{border-color:#d6c6b7;transform:translateY(-2px);box-shadow:0 10px 24px rgba(32,41,35,.06)!important}
+
+.admin-nav-disabled{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#859085;font-size:12px;opacity:.78}
+.admin-nav-disabled i{width:17px;text-align:center}.admin-nav-disabled small{margin-left:auto;font-size:9px;color:#aab5a8}
