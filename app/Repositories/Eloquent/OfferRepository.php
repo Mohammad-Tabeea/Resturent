@@ -24,8 +24,8 @@ class OfferRepository implements OfferRepositoryInterface
             'title' => $dto->title,
             'description' => $dto->description,
             'discount_percentage' => $dto->discount_percentage,
-            'is_active' => $dto->is_active,
-            'start_date' => $dto->start_date,
+            'is_active' => false,
+            'start_date' => null,
             'end_date' => $dto->end_date,
             'image' => $dto->image,
         ]);
@@ -41,8 +41,6 @@ class OfferRepository implements OfferRepositoryInterface
             'title' => $dto->title,
             'description' => $dto->description,
             'discount_percentage' => $dto->discount_percentage,
-            'is_active' => $dto->is_active,
-            'start_date' => $dto->start_date,
             'end_date' => $dto->end_date,
             'image' => $dto->image,
         ]);
@@ -54,13 +52,19 @@ class OfferRepository implements OfferRepositoryInterface
 
     public function delete(Offer $offer): bool
     {
-        return $offer->delete();
+        return false;
     }
 
     public function getActiveOffers()
     {
         return Offer::with('foods')
             ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('start_date')->orWhere('start_date', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('end_date')->orWhere('end_date', '>=', now());
+            })
             ->get();
     }
 }
