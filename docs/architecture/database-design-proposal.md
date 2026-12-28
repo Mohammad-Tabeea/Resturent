@@ -153,7 +153,8 @@ This supports assignment and delivery performance without placing courier-specif
 
 Offers are real, time-limited product discounts managed by an administrator through the control panel; they are not display-only promotions and are not coupon codes.
 
-- An offer targets a specific food/product and defines a discount percentage, start timestamp, end timestamp, and administrative activation/cancellation state.
+- An offer targets a specific food/product and defines a percentage discount only (no fixed-amount discount), start timestamp, end timestamp, and administrative activation/cancellation state.
+- The offer applies uniformly to every available size of the targeted food. At checkout, calculate the percentage against the selected size's current server-side price; do not require a separate offer per size.
 - At most one offer may be active or scheduled with an overlapping validity interval for the same product. Offers for different products may run concurrently.
 - The administrator may cancel an offer before its scheduled end. Cancellation takes effect immediately for subsequent checkouts; it does not delete the offer record.
 - Checkout must determine offer eligibility and calculate the discount on the server. Client-submitted prices or discount amounts are never authoritative.
