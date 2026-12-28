@@ -2,35 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\DTOs\OrderDTO;
+use App\Http\Requests\OrderRequest;
 use App\Models\Order;
+use App\Models\RestaurantTable;
 use App\Services\OrderService;
-use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
     public function checkout()
     {
-        return view('food.checkout');
+        $tables = RestaurantTable::query()
+            ->where('is_active', true)
+            ->whereDoesntHave('activeAssignment')
+            ->orderBy('name')
+            ->get();
+
+        return view('food.checkout', compact('tables'));
     }
 
-    public function store(Request $request)
+    public function store(OrderRequest $request, OrderService $service)
     {
-        // 🟡 حالة الطاولة: فقط حفظ بيانات مؤقتة
-        if ($request->type === 'table') {
-
-            session([
-                'order_type' => 'table',
-                'table_id' => null,
-            ]);
-
-            return redirect()->route('tables.select');
-        }
-
-        // 🟢 حالة delivery: إنشاء الطلب مباشرة
-        $order = app(OrderService::class)->create(
-            auth()->user(),
-            OrderDTO::fromArray($request->all())
+        $order = $service->create(
+            $request->user(),
+            \App\DTOs\OrderDTO::fromArray($request->validated())
         );
 
         return redirect()->route('order.success', $order->id);
@@ -38,6 +32,8 @@ class OrderController extends Controller
 
     public function success(Order $order)
     {
+        abort_unless($order->user_id === auth()->id(), 403);
+
         return view('food.order-success', compact('order'));
     }
 }

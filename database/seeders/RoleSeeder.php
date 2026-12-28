@@ -7,15 +7,24 @@ use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Role::create(['name' => 'user']);
-        Role::create(['name' => 'admin']);
-        Role::create(['name' => 'chef']);
-        Role::create(['name' => 'delivery']);
-        Role::create(['name' => 'accountant']);
+        $roles = [
+            'user',
+            'admin',
+            'manager',
+            'chef',
+            'waiter',
+            'delivery',
+            'cashier',
+            'accountant',
+        ];
+
+        foreach ($roles as $role) {
+            Role::firstOrCreate([
+                'name' => $role,
+                'guard_name' => 'web',
+            ]);
+        }
     }
 }

@@ -38,7 +38,15 @@
 
                     <!-- زر View مضاف فقط -->
                     <div class="menu-footer">
-                        <span class="price">${{ $food->price }}</span>
+                        @if($food->activeOffer)
+                            <span class="price">
+                                <del>${{ number_format($food->price, 2) }}</del>
+                                <strong>${{ number_format($food->price * (1 - ($food->activeOffer->discount_percentage / 100)), 2) }}</strong>
+                                <small>{{ rtrim(rtrim(number_format($food->activeOffer->discount_percentage, 2), '0'), '.') }}% OFF</small>
+                            </span>
+                        @else
+                            <span class="price">${{ number_format($food->price, 2) }}</span>
+                        @endif
 
                         <a href="{{ route('food.show', $food->id) }}" class="btn-view">
                             View

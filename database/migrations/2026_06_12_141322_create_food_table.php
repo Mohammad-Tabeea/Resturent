@@ -6,43 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('foods', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('category_id')
-                ->constrained()
-                ->cascadeOnDelete();
-
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-
             $table->text('description')->nullable();
-
-            $table->decimal('price', 10, 2);
-
+            $table->decimal('price', 12, 2);
             $table->string('image')->nullable();
-
-            $table->integer('calories')->nullable();
-
-            $table->integer('preparation_time')->nullable();
-
+            $table->unsignedInteger('calories')->nullable();
+            $table->unsignedSmallInteger('preparation_time')->nullable();
             $table->boolean('is_featured')->default(false);
-
             $table->boolean('is_available')->default(true);
-
             $table->timestamps();
+            $table->index(['is_available', 'is_featured']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('food');
+        Schema::dropIfExists('foods');
     }
 };

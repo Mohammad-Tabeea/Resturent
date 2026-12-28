@@ -6,26 +6,19 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class OrderRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
-
-    public function rules()
+    public function rules(): array
     {
         return [
-            'type' => 'required|in:delivery,table',
-            'table_id' => 'nullable|exists:restaurant_tables,id'
+            'type' => ['required', 'in:delivery,dinein'],
+            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_phone' => ['required', 'string', 'max:32'],
+            'delivery_address' => ['required_if:type,delivery', 'nullable', 'string', 'max:2000'],
+            'table_id' => ['required_if:type,dinein', 'nullable', 'integer', 'exists:restaurant_tables,id'],
         ];
     }
-
 }

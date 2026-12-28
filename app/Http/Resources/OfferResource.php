@@ -11,25 +11,19 @@ class OfferResource extends JsonResource
     {
         return [
             'id' => $this->id,
-
             'title' => $this->title,
-
             'description' => $this->description,
-
-            'discount_percentage' =>
-                $this->discount_percentage,
-
-            'original_price' =>
-                $this->original_price,
-
-            'final_price' =>
-                $this->final_price,
-
-            'foods' =>
-                FoodResource::collection(
-                    $this->whenLoaded('foods')
-                ),
-
+            'discount_percentage' => $this->discount_percentage,
+            'is_active' => $this->is_active,
+            'start_date' => $this->start_date,
+            'end_date' => $this->end_date,
+            'activated_at' => $this->activated_at,
+            'activated_by' => $this->activated_by,
+            'cancelled_at' => $this->cancelled_at,
+            'cancelled_by' => $this->cancelled_by,
+            'original_price' => $this->original_price,
+            'final_price' => $this->final_price,
+            'foods' => FoodResource::collection($this->whenLoaded('foods')),
             'image' => $this->image,
         ];
     }

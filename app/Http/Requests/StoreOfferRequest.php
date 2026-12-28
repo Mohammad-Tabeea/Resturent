@@ -14,21 +14,13 @@ class StoreOfferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-
-            'discount_percentage' =>
-                'required|numeric|min:0|max:100',
-
-            'image' => 'nullable|string',
-
-            'is_active' => 'boolean',
-
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
-
-            'foods' => 'required|array|min:1',
-            'foods.*' => 'exists:foods,id',
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'discount_percentage' => ['required', 'numeric', 'min:1', 'max:99'],
+            'image' => ['nullable', 'string', 'max:2048'],
+            'end_date' => ['required', 'date', 'after:now'],
+            'foods' => ['required', 'array', 'size:1'],
+            'foods.0' => ['required', 'integer', 'exists:foods,id'],
         ];
     }
 }

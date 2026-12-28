@@ -12,42 +12,40 @@ class Food extends Model
     protected $table = 'foods';
 
     protected $fillable = [
-        'category_id',
-        'name',
-        'description',
-        'price',
-        'image',
-        'calories',
-        'preparation_time',
-        'is_featured',
-        'is_available',
+        'category_id', 'name', 'description', 'price', 'image', 'calories',
+        'preparation_time', 'is_featured', 'is_available',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'is_available' => 'boolean',
+        'price' => 'decimal:2',
     ];
 
-    public function category()
+    public function category() { return $this->belongsTo(Category::class); }
+    public function images() { return $this->hasMany(FoodImage::class); }
+    public function sizes() { return $this->hasMany(FoodSize::class); }
+    public function offers() { return $this->belongsToMany(Offer::class, 'food_offer'); }
+
+    public function activeOffers()
     {
-        return $this->belongsTo(Category::class);
+        $now = now();
+
+        return $this->offers()
+            ->where('offers.is_active', true)
+            ->whereNotNull('offers.start_date')
+            ->where('offers.start_date', '<=', $now)
+            ->whereNotNull('offers.end_date')
+            ->where('offers.end_date', '>', $now)
+            ->orderByDesc('offers.activated_at');
     }
 
-    public function images()
+    public function getActiveOfferAttribute(): ?Offer
     {
-        return $this->hasMany(FoodImage::class);
-    }
+        if ($this->relationLoaded('activeOffers')) {
+            return $this->getRelation('activeOffers')->first();
+        }
 
-    public function sizes()
-    {
-        return $this->hasMany(FoodSize::class);
-    }
-
-    public function offers()
-    {
-        return $this->belongsToMany(
-            Offer::class,
-            'food_offer'
-        );
+        return $this->activeOffers()->first();
     }
 }

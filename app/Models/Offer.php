@@ -21,30 +21,27 @@ class Offer extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'discount_percentage' => 'decimal:2',
         'start_date' => 'datetime',
         'end_date' => 'datetime',
+        'activated_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     public function foods()
     {
-        return $this->belongsToMany(
-            Food::class,
-            'food_offer'
-        );
+        return $this->belongsToMany(Food::class, 'food_offer');
     }
 
-    // مجموع أسعار الأطعمة
     public function getOriginalPriceAttribute()
     {
         return $this->foods->sum('price');
     }
 
-    // السعر النهائي بعد الخصم
     public function getFinalPriceAttribute()
     {
         return round(
-            $this->original_price *
-            (1 - $this->discount_percentage / 100),
+            $this->original_price * (1 - $this->discount_percentage / 100),
             2
         );
     }
