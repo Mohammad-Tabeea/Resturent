@@ -30,7 +30,7 @@ class OfferService
         $this->assertSingleFood($dto->foods);
 
         return DB::transaction(function () use ($dto) {
-            $food = Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
+            Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
             return $this->repository->create($dto);
         });
     }
@@ -39,16 +39,18 @@ class OfferService
     {
         $this->assertSingleFood($dto->foods);
 
-        if ($offer->is_active) {
-            throw ValidationException::withMessages([
-                'offer' => 'Deactivate the offer before editing it.',
-            ]);
-        }
-
         return DB::transaction(function () use ($offer, $dto) {
             Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
-            return $this->repository->update($offer, $dto);
-        });
+            $lockedOffer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
+
+            if ($lockedOffer->is_active) {
+                throw ValidationException::withMessages([
+                    'offer' => 'Deactivate the offer before editing it.',
+                ]);
+            }
+
+            return $this->repository->update($lockedOffer, $dto);
+        }, 3);
     }
 
     public function activate(Offer $offer, int $actorId): Offer
