@@ -76,16 +76,48 @@ Use role-based access control with least privilege. A user's role grants only th
 - Delivery orders do not reserve restaurant tables.
 - Dine-in orders must claim exactly one available table through the concurrency-safe active table assignment mechanism described in ADR 0001.
 
-## Proposed lifecycle outline — not yet finalized
+## Approved operational lifecycle
 
-The following labels are working candidates, not accepted schema values:
+Operational order status and payment status are separate dimensions. Never encode payment collection as an order status, and never infer that an order is complete merely because kitchen preparation or handoff has finished.
 
-- Shared kitchen progression: `received` → `preparing` → `ready`
-- Dine-in after kitchen readiness: `served` → full cash collection → `completed`
-- Delivery after kitchen readiness: `out_for_delivery` → `delivered` + full cash collection → `completed`
-- Cancellation: a controlled terminal path subject to role, timing, reason, and payment rules.
+### Operational statuses
 
-The final state names and allowed transitions must be agreed before implementation. In particular, do not conflate kitchen readiness, service/delivery handoff, delivery completion, cash collection, and order closure into one status.
+The approved operational statuses are:
+
+- `received`: order has been validated, persisted, and dispatched to the kitchen queue.
+- `preparing`: kitchen staff have started preparation.
+- `ready`: kitchen preparation is complete; the order awaits its type-specific handoff.
+- `served`: a dine-in order has been handed to the guest by authorized service staff.
+- `out_for_delivery`: a delivery order has been handed to the courier by authorized staff.
+- `delivered`: the courier has confirmed delivery to the customer. This transition is committed together with recording full cash collection.
+- `completed`: terminal successful state reached automatically when all type-specific operational and payment conditions are satisfied.
+- `cancelled`: terminal cancellation state reached only through the cancellation policy.
+
+### Allowed transitions
+
+- All orders: `received` → `preparing` → `ready`.
+- Dine-in only: `ready` → `served` → `completed`. The final transition occurs automatically when full cash payment is recorded after service.
+- Delivery only: `ready` → `out_for_delivery` → `delivered` → `completed`. Confirmation of delivery and recording full cash collection are one atomic business operation; completion follows automatically once both facts are committed.
+- Any eligible non-terminal order may transition to `cancelled` only through the role-, stage-, and reason-controlled cancellation use case.
+- No other transitions are allowed. In particular, no backward transitions, direct client-supplied status updates, or transitions out of `completed` or `cancelled` are permitted.
+
+### Payment lifecycle
+
+- Payment status remains separate: `unpaid` or `paid` only.
+- Dine-in payment is recorded only after the order reaches `served`; recording the exact full amount atomically marks payment as `paid` and order status as `completed`.
+- For delivery, the courier collects the exact full amount at customer handoff. The authenticated courier/staff action confirms delivery and records payment atomically, resulting in `delivered`, `paid`, and then `completed` within the same transaction.
+- A payment operation must be idempotent and protected against duplicate submissions. The system records actor, amount, and timestamp.
+- Amounts below or above the full order total are rejected. There are no partial payments, split collections, or overpayments.
+
+### Terminal-state rules
+
+- `completed` and `cancelled` are terminal and mutually exclusive.
+- A completed order cannot be cancelled or reopened through ordinary order workflows. Any correction requires a separate audited administrative/financial adjustment.
+- A cancelled order is retained permanently for history, audit, and analytics; it is never deleted.
+- Dine-in table assignment is released atomically when the order becomes `completed` or is validly `cancelled`.
+- Delivery orders never claim or release a restaurant table.
+
+The status vocabulary and transition graph above are the approved domain contract for implementation. Database representation and migration details must still be designed against the existing schema before coding.
 
 ## Design constraints
 
@@ -94,7 +126,7 @@ The final state names and allowed transitions must be agreed before implementati
 - Kitchen updates must be authorized and validated against allowed state transitions.
 - Service and courier handoffs must be separate, authorized, timestamped actions.
 - Payment recording must be auditable and idempotent; duplicate cash-payment submissions must not double-record payment.
-- Payment recording must reject amounts below or above the outstanding full order total; partial or split collection is not allowed.
+- Payment recording must reject amounts below or above the full order total; partial or split collection is not allowed.
 - Completing a dine-in order while unpaid must be rejected and must not release its table.
 - A delivery order cannot be completed until delivery and full cash collection are both confirmed.
 - Cancellation must follow the confirmed role-and-stage policy above, preserve the order and audit trail, and release an active table assignment atomically when valid.
@@ -102,8 +134,6 @@ The final state names and allowed transitions must be agreed before implementati
 
 ## Open design questions
 
-- Exact operational status names and transition graph.
-- Whether the kitchen queue displays newly submitted orders as `received` or another label.
 - Required audit events and notification behavior for each transition.
 
 No application code or database schema should be changed until the lifecycle and its transition rules are finalized.
