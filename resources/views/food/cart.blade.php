@@ -20,20 +20,20 @@ $cartTotal+=$lineTotal;
 <td>{{ $item->food->name }} @if($item->foodSize) — {{ $item->foodSize->name }} @endif</td>
 <td>
 @if($offer)
-<del>\${{ number_format($basePrice,2) }}</del>
-<strong>\${{ number_format($finalPrice,2) }}</strong>
+<del>${{ number_format($basePrice,2) }}</del>
+<strong>${{ number_format($finalPrice,2) }}</strong>
 <small>{{ number_format($discount,0) }}% OFF</small>
 @else
-\${{ number_format($basePrice,2) }}
+${{ number_format($basePrice,2) }}
 @endif
 </td>
-<td>{{ $item->quantity }}</td><td>\${{ number_format($lineTotal,2) }}</td>
+<td>{{ $item->quantity }}</td><td>${{ number_format($lineTotal,2) }}</td>
 <td><form method="POST" action="{{ route('cart.remove',$item->id) }}">@csrf @method('DELETE')<button>Remove</button></form></td>
 </tr>
 @endforeach
 </tbody>
 </table>
-<p class="cart-total">Total: \${{ number_format($cartTotal,2) }}</p>
+<p class="cart-total">Total: ${{ number_format($cartTotal,2) }}</p>
 <a href="{{ route('checkout') }}" class="btn">Checkout</a>
 @else
 <p>Your cart is empty</p>
