@@ -70,11 +70,13 @@ erDiagram
         bigint food_id FK
         bigint food_size_id FK
         json customizations
+        string special_instructions
         int quantity
     }
     USERS {
         bigint id PK
         string name
+        string last_name
         string email
         string phone
         timestamp deleted_at
@@ -185,8 +187,8 @@ erDiagram
 ## 2. Relationship cardinality and meaning
 
 - The existing catalog consists of categories, foods, food images, sizes, and promotional offers. Offers currently attach to foods through a many-to-many pivot; they are promotional discounts, not coupon codes.
-- A cart belongs either to one authenticated user or to one guest session. `user_id` and `session_token_hash` are nullable unique keys; application validation must enforce exactly one owner type. A cart contains items with optional size and customization selections. Cart rows are temporary checkout state, not purchase history.
-- When a guest signs in, merge their session cart into the user's cart in a transaction. Merge only equivalent selections (food, size, and normalized customizations), add quantities, and then retire the guest cart. Never trust a client-supplied session identifier as authorization; use a high-entropy server-generated session secret and store its hash.
+- A cart belongs either to one authenticated user or to one guest session. `user_id` and `session_token_hash` are nullable unique keys; application validation must enforce exactly one owner type. A cart contains items with optional size, customization selections, and special instructions. Cart rows are temporary checkout state, not purchase history.
+- When a guest signs in, merge their session cart into the user's cart in a transaction. Merge only equivalent selections (food, size, normalized customizations, and instructions), add quantities, and then retire the guest cart. Never trust a client-supplied session identifier as authorization; use a high-entropy server-generated session secret and store its hash.
 - This diagram includes the existing catalog/cart entities alongside the planned order, payment, reservation, and audit entities. Authentication support tables (OTP, password resets, Sanctum tokens, and Spatie permissions) are infrastructure tables and are intentionally not expanded here.
 
 - A user may place many orders; an order may have no user when placed as a guest. Customer identity and contact details are snapshotted on the order.
