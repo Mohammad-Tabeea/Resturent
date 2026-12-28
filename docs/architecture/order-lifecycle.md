@@ -49,6 +49,27 @@ This document records confirmed business decisions separately from lifecycle det
 - There is no inventory subsystem. Cancellation must not trigger stock deductions, stock restoration, ingredient accounting, or waste accounting.
 - If a cash collection has already been recorded, cancellation must not silently erase or reverse it. Such a case requires a separately authorized and auditable cash adjustment/refund workflow; this exceptional workflow remains to be designed before implementation.
 
+### Roles and authorization policy
+
+Use role-based access control with least privilege. A user's role grants only the operational permissions listed below; ownership checks and order-type checks still apply to every action.
+
+- **Customer**: create orders; view only their own orders; cancel only their own order before it enters `preparing`. A customer cannot edit kitchen, handoff, payment, or completion state.
+- **Kitchen staff**: view the kitchen queue and move an eligible order through kitchen preparation states (`preparing`, then `ready`). They cannot mark a dine-in order served, dispatch a courier, collect payment, complete an order, or perform manager-only cancellation.
+- **Waiter / service staff**: view relevant dine-in orders and confirm the guest handoff (`served`) after `ready`. They may request or perform an authorized cancellation before `ready` only if explicitly granted the cancellation permission; the reason is mandatory. They do not change kitchen states or delivery states.
+- **Delivery staff / courier**: view delivery assignments; acknowledge taking an order for delivery; confirm delivery and record the full cash collected for that delivery. The system records the authenticated actor and timestamp. They cannot alter kitchen preparation, dine-in service, or manager-only cancellation.
+- **Cashier**: record full cash collection for dine-in orders and perform the payment-related closeout action when the dine-in order has been served and fully paid. A cashier cannot mark food ready/served, confirm courier delivery, or cancel orders after the normal staff cancellation window.
+- **Manager**: oversee all orders and staff workflows; authorize cancellation from `ready` onward (including after handoff) with a mandatory reason; authorize exceptional operational corrections through dedicated audited actions. A manager cannot silently erase payment records or rewrite a completed order as cancelled. Financial corrections/refunds require a separate audited adjustment workflow.
+- **System administrator**: manage accounts, roles, permissions, and technical configuration. This role has no automatic operational authority over orders or payments; operational permissions must be explicitly granted if the same person also performs a restaurant role.
+
+### Authorization invariants
+
+- Every customer read or mutation is scoped to orders owned by that customer.
+- Every staff action is checked server-side against role/permission, order type, current state, and any required assignment; hiding a button in the UI is not authorization.
+- State transitions are performed through application use cases/policies, never by accepting a client-supplied status value directly.
+- Manager overrides require a reason and create an immutable audit record containing actor, action, order, previous/new state (where applicable), reason, and timestamp.
+- Payment records are append-only business records. Corrections are represented by separate adjustment entries, not destructive edits.
+- Permissions should be granular (for example `orders.kitchen.update`, `orders.dinein.serve`, `orders.delivery.dispatch`, `payments.cash.record`, `orders.cancel.standard`, `orders.cancel.manager`) rather than relying only on broad role-name checks.
+
 ### Order types
 
 - Supported types are `delivery` and `dinein` only.
@@ -83,7 +104,6 @@ The final state names and allowed transitions must be agreed before implementati
 
 - Exact operational status names and transition graph.
 - Whether the kitchen queue displays newly submitted orders as `received` or another label.
-- Which staff roles may update kitchen, service, delivery, payment, completion, and cancellation states.
 - Required audit events and notification behavior for each transition.
 
 No application code or database schema should be changed until the lifecycle and its transition rules are finalized.
