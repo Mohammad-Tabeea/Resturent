@@ -12,60 +12,40 @@ class Food extends Model
     protected $table = 'foods';
 
     protected $fillable = [
-        'category_id',
-        'name',
-        'description',
-        'price',
-        'image',
-        'calories',
-        'preparation_time',
-        'is_featured',
-        'is_available',
+        'category_id', 'name', 'description', 'price', 'image', 'calories',
+        'preparation_time', 'is_featured', 'is_available',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'is_available' => 'boolean',
+        'price' => 'decimal:2',
     ];
 
-    public function category()
-    {
-        return $this->belongsTo(Category::class);
-    }
+    public function category() { return $this->belongsTo(Category::class); }
+    public function images() { return $this->hasMany(FoodImage::class); }
+    public function sizes() { return $this->hasMany(FoodSize::class); }
+    public function offers() { return $this->belongsToMany(Offer::class, 'food_offer'); }
 
-    public function images()
-    {
-        return $this->hasMany(FoodImage::class);
-    }
-
-    public function sizes()
-    {
-        return $this->hasMany(FoodSize::class);
-    }
-
-    public function offers()
-    {
-        return $this->belongsToMany(Offer::class, 'food_offer');
-    }
-
-    /**
-     * The single offer currently applicable to this food item.
-     * Offer activation is explicit; dates only determine when it expires.
-     */
-    public function activeOffer()
+    public function activeOffers()
     {
         $now = now();
 
         return $this->offers()
             ->where('offers.is_active', true)
-            ->where(function ($query) use ($now) {
-                $query->whereNull('offers.start_date')
-                    ->orWhere('offers.start_date', '<=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('offers.end_date')
-                    ->orWhere('offers.end_date', '>=', $now);
-            })
-            ->orderByDesc('offers.created_at');
+            ->whereNotNull('offers.start_date')
+            ->where('offers.start_date', '<=', $now)
+            ->whereNotNull('offers.end_date')
+            ->where('offers.end_date', '>', $now)
+            ->orderByDesc('offers.activated_at');
+    }
+
+    public function getActiveOfferAttribute(): ?Offer
+    {
+        if ($this->relationLoaded('activeOffers')) {
+            return $this->getRelation('activeOffers')->first();
+        }
+
+        return $this->activeOffers()->first();
     }
 }
