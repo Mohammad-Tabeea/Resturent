@@ -45,3 +45,5 @@ body{background:var(--admin-paper)!important;color:var(--admin-ink);font-family:
 .admin-content canvas{max-height:280px}
 @media(max-width:900px){.admin-sidebar{width:210px}.admin-main{margin-left:210px}.admin-content{padding:22px}}
 @media(max-width:680px){.admin-sidebar{position:static;width:100%;height:auto;padding:14px}.admin-brand{padding:0 8px 12px}.admin-nav{display:flex;overflow-x:auto}.admin-nav-label,.admin-sidebar-bottom{display:none}.admin-nav a{white-space:nowrap;padding:9px 11px}.admin-main{margin-left:0}.admin-topbar{height:62px;padding:0 16px}.admin-content{padding:18px 14px}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-content .card-body{padding:17px}}
+
+.admin-content .card a{color:inherit}.admin-content a.card:hover{border-color:#d6c6b7;transform:translateY(-2px);box-shadow:0 10px 24px rgba(32,41,35,.06)!important}
