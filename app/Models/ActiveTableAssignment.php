@@ -9,6 +9,12 @@ class ActiveTableAssignment extends Model
 {
     protected $table = 'active_table_assignments';
 
+    protected $primaryKey = 'restaurant_table_id';
+
+    public $incrementing = false;
+
+    protected $keyType = 'int';
+
     public $timestamps = false;
 
     protected $fillable = [
