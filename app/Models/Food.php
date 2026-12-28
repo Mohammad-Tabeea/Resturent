@@ -45,9 +45,27 @@ class Food extends Model
 
     public function offers()
     {
-        return $this->belongsToMany(
-            Offer::class,
-            'food_offer'
-        );
+        return $this->belongsToMany(Offer::class, 'food_offer');
+    }
+
+    /**
+     * The single offer currently applicable to this food item.
+     * Offer activation is explicit; dates only determine when it expires.
+     */
+    public function activeOffer()
+    {
+        $now = now();
+
+        return $this->offers()
+            ->where('offers.is_active', true)
+            ->where(function ($query) use ($now) {
+                $query->whereNull('offers.start_date')
+                    ->orWhere('offers.start_date', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('offers.end_date')
+                    ->orWhere('offers.end_date', '>=', $now);
+            })
+            ->orderByDesc('offers.created_at');
     }
 }
