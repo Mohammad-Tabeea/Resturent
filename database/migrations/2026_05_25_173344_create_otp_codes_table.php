@@ -15,7 +15,6 @@ return new class extends Migration
             $table->timestamp('expires_at');
             $table->boolean('is_used')->default(false);
             $table->timestamps();
-
             $table->index(['user_id', 'expires_at']);
         });
     }
