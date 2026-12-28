@@ -40,6 +40,10 @@ background:#374151;
 <i class="fa fa-utensils"></i> Foods
 </a>
 
+<a href="{{ route('admin.offers.index') }}">
+<i class="fa fa-tags"></i> Offers
+</a>
+
 <a href="{{route('show_orders')}}">
 <i class="fa fa-list"></i> Orders
 </a>
