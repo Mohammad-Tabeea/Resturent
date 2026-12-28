@@ -25,12 +25,16 @@ This document records confirmed business decisions separately from lifecycle det
 - The chef is not responsible for confirming table service or courier dispatch.
 - The system must record who performed each handoff and when, for auditability.
 
-### Payment
+### Payment and order completion
 
 - Cash is the only supported payment method in the current scope.
 - Payment state is separate from operational order state.
 - A dine-in order may be served while payment remains unpaid.
+- For delivery, the courier collects the cash from the customer at the delivery handoff and records the collection in the system.
+- A delivery order is not considered fully completed until delivery is confirmed and the cash collection is recorded successfully.
+- Payment recording must identify the staff/courier account that recorded the collection and include the amount and timestamp.
 - A dine-in table is released only after cash collection and explicit order completion, or after a valid cancellation under the cancellation policy.
+- A delivery order has no table assignment to release.
 
 ### Order types
 
@@ -43,8 +47,8 @@ This document records confirmed business decisions separately from lifecycle det
 The following labels are working candidates, not accepted schema values:
 
 - Shared kitchen progression: `received` → `preparing` → `ready`
-- Dine-in after kitchen readiness: `served` → payment collection → `completed`
-- Delivery after kitchen readiness: `out_for_delivery` → `delivered` → payment confirmation → `completed`
+- Dine-in after kitchen readiness: `served` → cash collection → `completed`
+- Delivery after kitchen readiness: `out_for_delivery` → `delivered` + cash collection → `completed`
 - Cancellation: a controlled terminal path subject to role, timing, reason, and payment rules.
 
 The final state names and allowed transitions must be agreed before implementation. In particular, do not conflate kitchen readiness, service/delivery handoff, delivery completion, cash collection, and order closure into one status.
@@ -57,6 +61,7 @@ The final state names and allowed transitions must be agreed before implementati
 - Service and courier handoffs must be separate, authorized, timestamped actions.
 - Payment recording must be auditable and idempotent; duplicate cash-payment submissions must not double-record payment.
 - Completing a dine-in order while unpaid must be rejected and must not release its table.
+- A delivery order cannot be completed until delivery and cash collection are both confirmed.
 - Cancellation must be an explicit policy-controlled transition and must release an active table assignment atomically when cancellation is valid.
 - Delivery and dine-in must share the core order creation and kitchen workflow while retaining their type-specific post-kitchen steps.
 
@@ -65,7 +70,6 @@ The final state names and allowed transitions must be agreed before implementati
 - Exact operational status names and transition graph.
 - Whether the kitchen queue displays newly submitted orders as `received` or another label.
 - Which staff roles may update kitchen, service, delivery, payment, completion, and cancellation states.
-- Whether delivery cash is collected by the courier at the customer handoff, and how the courier records collection.
 - Cancellation eligibility by lifecycle stage, required reason, and authorization.
 - Whether partial payment is explicitly out of scope (recommended for the initial cash-only version).
 - Required audit events and notification behavior for each transition.
