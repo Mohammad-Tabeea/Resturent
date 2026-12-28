@@ -2,7 +2,7 @@
     <x-navbar />
     <main class="success-page">
         <section class="success-card">
-            <div class="success-mark"><i class="fa fa-check"></i></div>
+            <div class="success-mark">✓</div>
             <span class="eyebrow">Thank you for choosing Foodia</span>
             <h1>Your order is in.</h1>
             <p>We've received your order and sent it to the kitchen.</p>
