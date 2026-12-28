@@ -2,10 +2,10 @@
     <h3>foodia.</h3>
     @role('admin')
         <a href="{{ route('dashboard') }}">Overview</a>
-        <a href="{{ route('show_orders') }}">Orders</a>
-        <a href="{{ route('show_foods') }}">Menu</a>
+        <a href="{{ route('foods.index') }}">Menu items</a>
         <a href="{{ route('admin.offers.index') }}">Offers</a>
-        <a href="{{ route('show_analytics') }}">Analytics</a>
+        <span class="sidebar-item sidebar-item-muted">Orders · Not connected</span>
+        <span class="sidebar-item sidebar-item-muted">Analytics · Not connected</span>
     @endrole
     @role('chef')
         <span class="sidebar-item">Menu overview</span>
