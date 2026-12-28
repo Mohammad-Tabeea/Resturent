@@ -34,6 +34,41 @@ erDiagram
     USERS o|--o{ RESERVATIONS : books
     USERS o|--o{ RESERVATIONS : creates
 
+    CATEGORIES {
+        bigint id PK
+        string name
+        string slug UK
+        string image
+        boolean is_active
+    }
+    FOOD_IMAGES {
+        bigint id PK
+        bigint food_id FK
+        string image
+    }
+    OFFERS {
+        bigint id PK
+        string title
+        decimal discount_percentage
+        boolean is_active
+        timestamp start_date
+        timestamp end_date
+    }
+    FOOD_OFFER {
+        bigint id PK
+        bigint food_id FK
+        bigint offer_id FK
+    }
+    CARTS {
+        bigint id PK
+        bigint user_id FK
+    }
+    CART_ITEMS {
+        bigint id PK
+        bigint cart_id FK
+        bigint food_id FK
+        int quantity
+    }
     USERS {
         bigint id PK
         string name
