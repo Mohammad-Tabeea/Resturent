@@ -7,6 +7,7 @@ use App\Models\ActiveTableAssignment;
 use App\Models\Cart;
 use App\Models\Food;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\RestaurantTable;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -106,6 +107,15 @@ class OrderService
                 'delivery_fee' => $deliveryFee,
                 'total' => $total,
                 'delivery_address' => $dto->delivery_address,
+            ]);
+
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'from_status' => null,
+                'to_status' => 'received',
+                'changed_by' => $user->id,
+                'metadata' => ['source' => 'checkout'],
+                'created_at' => now(),
             ]);
 
             foreach ($pricedItems as $priced) {
