@@ -14,7 +14,6 @@ return new class extends Migration
             $table->string('name');
             $table->decimal('price', 12, 2);
             $table->timestamps();
-
             $table->unique(['food_id', 'name']);
         });
     }
