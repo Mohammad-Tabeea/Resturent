@@ -79,7 +79,7 @@ class FoodRepository implements FoodRepositoryInterface
 
     public function getByCategorySlug(string $slug)
     {
-        return Food::with('category')
+        return Food::with(['category', 'activeOffer'])
             ->whereHas('category', function ($q) use ($slug) {
                 $q->where('slug', $slug);
             })
@@ -90,7 +90,7 @@ class FoodRepository implements FoodRepositoryInterface
 
     public function getPaginatedFoods()
     {
-        return Food::with('category')
+        return Food::with(['category', 'activeOffer'])
             ->where('is_available', true)
             ->latest()
             ->paginate(12);
