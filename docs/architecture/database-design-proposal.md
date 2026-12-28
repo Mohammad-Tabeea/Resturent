@@ -8,6 +8,10 @@
 
 This document proposes the persistence model based on the approved order lifecycle. It does not change application code or database migrations.
 
+## ERD reference
+
+The approved logical entity relationships, cardinalities, domain constraints, indexes, and transaction boundaries are documented in [database-erd.md](./database-erd.md).
+
 ## 1. Database design principles
 
 - Preserve historical orders, purchased item details, payments, and audit records.
