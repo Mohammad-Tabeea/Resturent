@@ -143,11 +143,30 @@ A separate delivery workflow record:
 
 This supports assignment and delivery performance without placing courier-specific columns on every order. The handoff to courier changes order status to `out_for_delivery`; customer handoff confirms `delivered` and records full cash collection atomically.
 
-## 4. Reservations and promotions
+## 4. Reservations and product offers
+
+### Reservations
 
 - Add a dedicated `reservations` table only after its business rules are designed (guest identity/contact, party size, start/end time, status, table assignment, cancellation/no-show). A reservation is not an active order and must not occupy the active-order assignment table.
-- Existing `offers` describe promotions but do not by themselves provide coupon redemption. If coupon codes remain in Online Ordering scope, add a dedicated `coupons` table and an order-level immutable discount snapshot/redemption record. Do not overload `offers` with coupon redemption semantics without an explicit model.
-- QR menu is a presentation/access mechanism and does not require a separate order table.
+
+### Admin-managed product offers
+
+Offers are real, time-limited product discounts managed by an administrator through the control panel; they are not display-only promotions and are not coupon codes.
+
+- An offer targets a specific food/product and defines a discount percentage, start timestamp, end timestamp, and administrative activation/cancellation state.
+- At most one offer may be active or scheduled with an overlapping validity interval for the same product. Offers for different products may run concurrently.
+- The administrator may cancel an offer before its scheduled end. Cancellation takes effect immediately for subsequent checkouts; it does not delete the offer record.
+- Checkout must determine offer eligibility and calculate the discount on the server. Client-submitted prices or discount amounts are never authoritative.
+- The order must preserve immutable purchase-time snapshots: original unit price, applied offer/discount details, discounted unit price, and resulting line/order totals. Cancelling or editing an offer later must never change an existing order or receipt.
+- Enforce the no-overlap rule in the application/domain layer within a transaction, with appropriate locking to prevent concurrent administrators from creating overlapping offers for the same product. Add a database constraint only if it can express the interval rule correctly on the selected database engine; a simple unique product key is insufficient because non-overlapping historical offers must be allowed.
+- Keep cancelled and expired offers for audit/reporting. Do not physically delete offer history through ordinary admin workflows.
+- Whether an offer applies to an already-open cart is resolved at checkout: the current valid offer and current server-side catalog price are re-evaluated when the order is created.
+
+Coupon codes are a separate feature and are not implied by this offer model. Do not implement coupon redemption unless explicitly approved as a distinct requirement.
+
+### QR menu
+
+QR menu is a presentation/access mechanism and does not require a separate order table.
 
 ## 5. Table status and occupancy
 
