@@ -1,88 +1,33 @@
 <x-layouts.app>
-
-
     <x-navbar />
-
-    <section class="menu-page">
-
-        {{-- Header --}}
-        <div class="menu-header">
-            <h1>Our Menu</h1>
-            <p>Fresh food made with love</p>
-        </div>
-
-        {{-- Categories --}}
-        <div class="menu-filters">
-
-            <a href="{{ route('menu.index') }}"
-                class="filter-btn {{ request()->routeIs('menu.index') ? 'active' : '' }}">
-                All
-            </a>
-
+    <main class="menu-page">
+        <header class="menu-header"><span class="eyebrow">Something for every appetite</span><h1>Our menu</h1><p>Browse the dishes, find your favourite and make it yours.</p></header>
+        <nav class="menu-filters" aria-label="Menu categories">
+            <a href="{{ route('menu.index') }}" class="filter-btn active">All dishes</a>
             @foreach($categories as $category)
-                <a href="{{ route('menu.category', $category->slug) }}" class="filter-btn">
-                    {{ $category->name }}
-                </a>
+                <a href="{{ route('menu.category', $category->slug) }}" class="filter-btn">{{ $category->name }}</a>
             @endforeach
-
-        </div>
-
-        {{-- Grid --}}
+        </nav>
         <div class="menu-grid">
-
             @forelse($foods as $food)
-
-                <div class="menu-card">
-
-                    <div class="menu-img">
-                        <img src="{{ asset('storage/' . $food->image) }}" alt="{{ $food->name }}">
-                    </div>
-
+                <article class="menu-card">
+                    <div class="menu-img"><img src="{{ asset('storage/' . $food->image) }}" alt="{{ $food->name }}" loading="lazy"></div>
                     <div class="menu-content">
-
-                        <h3>{{ $food->name }}</h3>
-
-                        <p>{{ $food->description }}</p>
-
+                        <h3>{{ $food->name }}</h3><p>{{ $food->description }}</p>
                         <div class="menu-footer">
                             @if($food->activeOffer)
-                                <span class="price">
-                                    <del>${{ number_format($food->price, 2) }}</del>
-                                    <strong>${{ number_format($food->price * (1 - ($food->activeOffer->discount_percentage / 100)), 2) }}</strong>
-                                    <small>{{ rtrim(rtrim(number_format($food->activeOffer->discount_percentage, 2), '0'), '.') }}% OFF</small>
-                                </span>
-                            @else
-                                <span class="price">${{ number_format($food->price, 2) }}</span>
-                            @endif
-
-                            <a href="{{ route('food.show', $food->id) }}" class="btn-view">
-                                View
-                            </a>
-
-                            <form method="POST" action="{{ route('cart.add') }}">
-                                @csrf
-                                <input type="hidden" name="food_id" value="{{ $food->id }}">
-                                <button>Add to Cart</button>
-                            </form>
+                                <span class="price"><del>${{ number_format($food->price, 2) }}</del> <strong>${{ number_format($food->price * (1 - ($food->activeOffer->discount_percentage / 100)), 2) }}</strong><small>{{ rtrim(rtrim(number_format($food->activeOffer->discount_percentage, 2), '0'), '.') }}% OFF</small></span>
+                            @else<span class="price">${{ number_format($food->price, 2) }}</span>@endif
+                            <a href="{{ route('food.show', $food->id) }}" class="btn-view">View dish</a>
                         </div>
-
+                        <form method="POST" action="{{ route('cart.add') }}" class="menu-add-form">@csrf<input type="hidden" name="food_id" value="{{ $food->id }}"><button type="submit">Add to basket</button></form>
                     </div>
-
-                </div>
-
+                </article>
             @empty
-                <div class="empty-state">
-                    No food found 😢
-                </div>
+                <div class="empty-state"><h2>Nothing on the menu just yet</h2><p>Please check back soon.</p></div>
             @endforelse
-
         </div>
-
-        {{-- Pagination --}}
-        <div class="pagination">
-            {{ $foods->links() }}
-        </div>
-
-    </section>
-
+        <div class="pagination">{{ $foods->links() }}</div>
+    </main>
+    <x-footer />
 </x-layouts.app>
