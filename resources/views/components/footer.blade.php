@@ -1,3 +1,4 @@
 <footer class="footer">
-    <p>&copy; {{ date('Y') }} Food Website</p>
+    <p><strong style="font-family:'Playfair Display',Georgia,serif;font-size:18px;color:#fff">foodia.</strong></p>
+    <p>Good food, thoughtful moments. © {{ date('Y') }} Foodia.</p>
 </footer>
