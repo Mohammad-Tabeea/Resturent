@@ -3,7 +3,7 @@
 - Branch reviewed: `feature/restaurant-architecture-foundation`
 - Review basis: current tracked source files and migrations on the branch at the time of this audit.
 - Scope: existing routes, order/cart/table workflow, Eloquent models, migrations, seeders, authorization setup, analytics view, and test inventory.
-- This is a source review, not a claim that the application was executed. No PHP files, migrations, or runtime data were changed during this audit.
+- This began as a source review. Following the user's approval of guest-session carts and independent reservations, the core schema migrations were then updated on this branch. The application has not been executed and migrations have not been run against a database.
 
 ## Executive summary
 
@@ -109,8 +109,24 @@ The ERD has been expanded to show the existing catalog and cart relationships al
 7. Add guest order access using a high-entropy tracking token whose hash is stored in the database.
 8. Add automated feature/integration tests before analytics and UI polish.
 
-## Explicit non-actions
+## Schema implementation completed after the audit
 
-- No application PHP, Blade, or migration files were changed in this audit.
-- No migration or database reset was executed.
+The following migration work has since been committed to this feature branch:
+
+- Added `last_name` to the users schema to match the current User model's fillable contract.
+- Consolidated category slug into the categories creation migration and removed the separate add-slug migration.
+- Corrected the OTP rollback table name.
+- Corrected the foods rollback table name and aligned numeric precision/indexes.
+- Added a unique food-size name per food and unique food-offer pivot pair.
+- Reworked carts to support one authenticated owner or one guest session hash; expanded cart items with optional size, customizations, and special instructions.
+- Rebuilt restaurant tables directly with `name`, `capacity`, and `is_active`; removed the obsolete follow-up table rename migration.
+- Rebuilt orders and order items around `delivery/dinein` vocabulary, guest identity snapshots, order-number and guest-token uniqueness, full monetary totals, immutable item snapshots, and non-cascading historical references.
+- Added migrations for active table assignments, cash payments, order status history, delivery assignments, and reservations.
+- Removed the redundant malformed `password_resets` migration because `config/auth.php` already points to Laravel's correctly structured `password_reset_tokens` table.
+
+## Remaining verification and non-actions
+
+- The migrations have not yet been executed against MySQL or SQLite; fresh migration and rollback verification is still required.
+- Existing Eloquent models, controllers, seeders, routes, and Blade views still need to be aligned with the new schema before the application can be considered runnable on this branch.
+- No database reset or runtime data operation was executed.
 - No changes were made to `main`.
