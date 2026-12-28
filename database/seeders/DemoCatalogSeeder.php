@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\Category;
-use App\\Models\\Food;
-use App\\Models\\FoodSize;
-use Illuminate\\Database\\Seeder;
+use App\Models\Category;
+use App\Models\Food;
+use App\Models\FoodSize;
+use Illuminate\Database\Seeder;
 
 class DemoCatalogSeeder extends Seeder
 {
