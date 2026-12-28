@@ -17,6 +17,14 @@ This document records confirmed business decisions separately from lifecycle det
 - The system must not leave a successfully submitted order waiting in a customer-facing `pending approval` state.
 - Kitchen staff work from the kitchen queue and update preparation progress through the defined operational workflow.
 
+### Kitchen completion and handoff
+
+- When the chef marks an order `ready`, that means preparation is complete; it does not mean the order has been served or dispatched.
+- For `dinein`, a waiter (or an authorized staff member responsible for service) explicitly confirms handoff to the guest. The order then transitions to `served`.
+- For `delivery`, the delivery handoff is a separate action. An authorized staff member confirms that the courier has taken the order, and it then transitions to `out_for_delivery`.
+- The chef is not responsible for confirming table service or courier dispatch.
+- The system must record who performed each handoff and when, for auditability.
+
 ### Payment
 
 - Cash is the only supported payment method in the current scope.
@@ -36,16 +44,17 @@ The following labels are working candidates, not accepted schema values:
 
 - Shared kitchen progression: `received` → `preparing` → `ready`
 - Dine-in after kitchen readiness: `served` → payment collection → `completed`
-- Delivery after kitchen readiness: `out_for_delivery` → `delivered` → payment confirmation as applicable → `completed`
+- Delivery after kitchen readiness: `out_for_delivery` → `delivered` → payment confirmation → `completed`
 - Cancellation: a controlled terminal path subject to role, timing, reason, and payment rules.
 
-The final state names and allowed transitions must be agreed before implementation. In particular, do not conflate kitchen readiness, service/delivery completion, cash collection, and order closure into one status.
+The final state names and allowed transitions must be agreed before implementation. In particular, do not conflate kitchen readiness, service/delivery handoff, delivery completion, cash collection, and order closure into one status.
 
 ## Design constraints
 
 - Order creation, order-item snapshots, and (for dine-in) table assignment must be atomic.
 - A successfully committed order must be visible to the kitchen queue without requiring a separate staff acceptance action.
 - Kitchen updates must be authorized and validated against allowed state transitions.
+- Service and courier handoffs must be separate, authorized, timestamped actions.
 - Payment recording must be auditable and idempotent; duplicate cash-payment submissions must not double-record payment.
 - Completing a dine-in order while unpaid must be rejected and must not release its table.
 - Cancellation must be an explicit policy-controlled transition and must release an active table assignment atomically when cancellation is valid.
@@ -56,7 +65,7 @@ The final state names and allowed transitions must be agreed before implementati
 - Exact operational status names and transition graph.
 - Whether the kitchen queue displays newly submitted orders as `received` or another label.
 - Which staff roles may update kitchen, service, delivery, payment, completion, and cancellation states.
-- Delivery handoff and cash collection sequence.
+- Whether delivery cash is collected by the courier at the customer handoff, and how the courier records collection.
 - Cancellation eligibility by lifecycle stage, required reason, and authorization.
 - Whether partial payment is explicitly out of scope (recommended for the initial cash-only version).
 - Required audit events and notification behavior for each transition.
