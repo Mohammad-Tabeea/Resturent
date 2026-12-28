@@ -40,14 +40,15 @@ class OfferService
         $this->assertSingleFood($dto->foods);
 
         return DB::transaction(function () use ($offer, $dto) {
-            Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
             $lockedOffer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
 
             if ($lockedOffer->is_active || $lockedOffer->cancelled_at !== null) {
                 throw ValidationException::withMessages([
-                    'offer' => 'Deactivate the offer before editing it.',
+                    'offer' => 'Active or cancelled offers cannot be edited.',
                 ]);
             }
+
+            Food::query()->lockForUpdate()->findOrFail($dto->foods[0]);
 
             return $this->repository->update($lockedOffer, $dto);
         }, 3);
@@ -56,6 +57,7 @@ class OfferService
     public function activate(Offer $offer, int $actorId): Offer
     {
         return DB::transaction(function () use ($offer, $actorId) {
+            $offer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
             $foodId = $offer->foods()->value('foods.id');
 
             if (!$foodId || $offer->foods()->count() !== 1) {
@@ -65,8 +67,6 @@ class OfferService
             }
 
             Food::query()->lockForUpdate()->findOrFail($foodId);
-
-            $offer = Offer::query()->lockForUpdate()->findOrFail($offer->id);
 
             if ($offer->is_active || $offer->cancelled_at !== null) {
                 throw ValidationException::withMessages([
