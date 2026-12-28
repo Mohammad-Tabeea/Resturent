@@ -1,35 +1,22 @@
 <aside class="sidebar">
-
-    <h3>Food World</h3>
-
+    <h3>foodia.</h3>
     @role('admin')
-
-    <a href="#">Users</a>
-    <a href="#">Orders</a>
-    <a href="#">Statistics</a>
-
+        <a href="{{ route('dashboard') }}">Overview</a>
+        <a href="{{ route('show_orders') }}">Orders</a>
+        <a href="{{ route('show_foods') }}">Menu</a>
+        <a href="{{ route('admin.offers.index') }}">Offers</a>
+        <a href="{{ route('show_analytics') }}">Analytics</a>
     @endrole
-
     @role('chef')
-
-    <a href="#">Meals</a>
-    <a href="#">Categories</a>
-    <a href="#">Kitchen Orders</a>
-
+        <span class="sidebar-item">Menu overview</span>
+        <span class="sidebar-item sidebar-item-muted">Kitchen queue · Coming soon</span>
     @endrole
-
     @role('delivery')
-
-    <a href="#">Pending Orders</a>
-    <a href="#">Delivered Orders</a>
-
+        <span class="sidebar-item sidebar-item-muted">Assigned deliveries · Coming soon</span>
+        <span class="sidebar-item sidebar-item-muted">Delivery history · Coming soon</span>
     @endrole
-
-
     @role('accountant')
-    <a href="#">Invoices</a>
-    <a href="#">Payments</a>
-    <a href="#">Reports</a>
+        <span class="sidebar-item sidebar-item-muted">Cash payments · Coming soon</span>
+        <span class="sidebar-item sidebar-item-muted">Financial reports · Coming soon</span>
     @endrole
-
 </aside>
