@@ -13,7 +13,6 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->string('session_token_hash', 64)->nullable()->unique();
             $table->timestamps();
-
             $table->index('updated_at');
         });
     }
