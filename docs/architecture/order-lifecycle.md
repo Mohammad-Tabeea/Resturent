@@ -37,6 +37,18 @@ This document records confirmed business decisions separately from lifecycle det
 - A dine-in table is released only after full cash collection and explicit order completion, or after a valid cancellation under the cancellation policy.
 - A delivery order has no table assignment to release.
 
+### Cancellation policy
+
+- Before kitchen preparation starts (before `preparing`), the customer may cancel their own order.
+- Once the order enters `preparing` and until it reaches `ready`, cancellation is restricted to an authorized staff member and a reason is mandatory.
+- From `ready` onward, including after dine-in service handoff or courier handoff, cancellation requires manager-level authorization and a mandatory recorded reason. It is an exceptional administrative action, not a normal customer/staff cancellation.
+- A completed order cannot be cancelled through the ordinary cancellation workflow. Any post-completion correction must be handled as a separately audited administrative/financial adjustment, not by rewriting the order as cancelled.
+- A cancelled order remains permanently recorded for audit and analytics; it is never deleted.
+- Valid cancellation of a dine-in order releases its active table assignment atomically with the cancellation. Delivery cancellation has no table-release action.
+- Cancellation records the actor, timestamp, reason, and lifecycle stage at cancellation.
+- There is no inventory subsystem. Cancellation must not trigger stock deductions, stock restoration, ingredient accounting, or waste accounting.
+- If a cash collection has already been recorded, cancellation must not silently erase or reverse it. Such a case requires a separately authorized and auditable cash adjustment/refund workflow; this exceptional workflow remains to be designed before implementation.
+
 ### Order types
 
 - Supported types are `delivery` and `dinein` only.
@@ -64,7 +76,7 @@ The final state names and allowed transitions must be agreed before implementati
 - Payment recording must reject amounts below or above the outstanding full order total; partial or split collection is not allowed.
 - Completing a dine-in order while unpaid must be rejected and must not release its table.
 - A delivery order cannot be completed until delivery and full cash collection are both confirmed.
-- Cancellation must be an explicit policy-controlled transition and must release an active table assignment atomically when cancellation is valid.
+- Cancellation must follow the confirmed role-and-stage policy above, preserve the order and audit trail, and release an active table assignment atomically when valid.
 - Delivery and dine-in must share the core order creation and kitchen workflow while retaining their type-specific post-kitchen steps.
 
 ## Open design questions
@@ -72,7 +84,6 @@ The final state names and allowed transitions must be agreed before implementati
 - Exact operational status names and transition graph.
 - Whether the kitchen queue displays newly submitted orders as `received` or another label.
 - Which staff roles may update kitchen, service, delivery, payment, completion, and cancellation states.
-- Cancellation eligibility by lifecycle stage, required reason, and authorization.
 - Required audit events and notification behavior for each transition.
 
 No application code or database schema should be changed until the lifecycle and its transition rules are finalized.
