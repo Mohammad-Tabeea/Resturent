@@ -15,16 +15,15 @@ There is no takeaway flow or online payment integration in the current scope. Do
 
 ## 2. Approved product capabilities
 
-The system is planned to include these six capability groups:
+The system is planned to include these five capability groups:
 
 1. **Online ordering** — customer cart and checkout, item sizes/customizations, notes, coupons, delivery address and delivery fee.
 2. **Kitchen Display System (KDS)** — kitchen queue and preparation states, with real-time updates when justified.
 3. **Table management** — table capacity and availability, reservations, table status and QR menu support.
 4. **Delivery management** — delivery assignment, delivery lifecycle and delivery performance/history.
-5. **Inventory management** — ingredients, recipes, stock deduction, low-stock alerts and waste reporting.
 6. **Advanced analytics** — revenue, best-selling items, average order value, cancellations and period-based reports.
 
-These capabilities will be delivered incrementally. The first engineering priority is stabilizing the existing order workflow and its data model.
+These five capabilities will be delivered incrementally. The first engineering priority is stabilizing the existing order workflow and its data model.
 
 ## 3. Architectural direction
 
@@ -103,18 +102,15 @@ These findings are an initial review, not a claim that every related edge case h
 4. Table and reservation management.
 5. Kitchen Display System.
 6. Delivery management.
-7. Inventory management.
 8. Analytics and financial reporting.
 9. Frontend improvements aligned with the finalized backend contracts.
 10. Integration, security and regression testing.
 
-## 8. Open domain decision
+## 8. Confirmed table occupancy policy
 
-The table occupancy policy is not yet confirmed:
-- one active order per table, or
-- multiple independent active orders per table, optionally with bill merging/splitting.
-
-Do not encode either policy until it is explicitly decided.
+- Each table may have only one active dine-in order at a time.
+- The database must enforce this invariant, not merely the UI or an application-level pre-check.
+- Creation and release of the active table assignment must be transaction-safe, as detailed in ADR 0001.
 
 ## 9. Working agreement
 
