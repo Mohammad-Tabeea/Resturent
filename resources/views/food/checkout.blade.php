@@ -16,6 +16,7 @@
         <label>Phone <input type="text" name="customer_phone" value="{{ old('customer_phone', auth()->user()->phone) }}" required></label>
 
         <h3>Order type</h3>
+        <p class="text-muted">Delivery fee: 200 SYP (delivery orders only).</p>
         <label><input type="radio" name="type" value="delivery" {{ old('type', 'delivery') === 'delivery' ? 'checked' : '' }}> Delivery</label>
         <label><input type="radio" name="type" value="dinein" {{ old('type') === 'dinein' ? 'checked' : '' }}> Dine in</label>
 
