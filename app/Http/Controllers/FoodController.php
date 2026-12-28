@@ -81,6 +81,8 @@ class FoodController extends Controller
 
     public function show(Food $food)
     {
+        $food->load(['sizes', 'activeOffer']);
+
         return view('food.show', compact('food'));
     }
 }
