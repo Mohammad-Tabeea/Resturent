@@ -9,6 +9,14 @@
 ```mermaid
 erDiagram
     USERS o|--o{ ORDERS : places
+    USERS ||--o| CARTS : owns
+    CARTS ||--o{ CART_ITEMS : contains
+    FOODS ||--o{ CART_ITEMS : selected_in
+    CATEGORIES ||--o{ FOODS : classifies
+    FOODS ||--o{ FOOD_IMAGES : has_images
+    FOODS ||--o{ FOOD_SIZES : has_sizes
+    FOODS ||--o{ FOOD_OFFER : promotion_link
+    OFFERS ||--o{ FOOD_OFFER : includes_food
     RESTAURANT_TABLES o|--o{ ORDERS : historical_table_for
     ORDERS ||--|{ ORDER_ITEMS : contains
     FOODS o|--o{ ORDER_ITEMS : catalog_reference
@@ -137,6 +145,10 @@ erDiagram
 ```
 
 ## 2. Relationship cardinality and meaning
+
+- The existing catalog consists of categories, foods, food images, sizes, and promotional offers. Offers currently attach to foods through a many-to-many pivot; they are promotional discounts, not coupon codes.
+- An authenticated user owns at most one cart in the current application. A cart contains cart items that reference catalog foods. Cart rows are temporary checkout state, not purchase history.
+- This diagram includes the existing catalog/cart entities alongside the planned order, payment, reservation, and audit entities. Authentication support tables (OTP, password resets, Sanctum tokens, and Spatie permissions) are infrastructure tables and are intentionally not expanded here.
 
 - A user may place many orders; an order may have no user when placed as a guest. Customer identity and contact details are snapshotted on the order.
 - A restaurant table may be associated with many historical dine-in orders over time. An order may reference one table; delivery orders must have no table.
