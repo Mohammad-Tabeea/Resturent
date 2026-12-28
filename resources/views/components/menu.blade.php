@@ -11,7 +11,11 @@
         @forelse($foodsAvailable as $food)
             <article class="menu-item menu-card" data-category="{{ \Illuminate\Support\Str::slug($food->category->name ?? '') }}">
                 @if($food->image)<div class="menu-img"><img src="{{ asset('storage/' . $food->image) }}" alt="{{ $food->name }}" loading="lazy"></div>@endif
-                <div class="menu-content"><h3>{{ $food->name }}</h3><p>{{ $food->description }}</p><div class="menu-footer"><span class="price">${{ number_format($food->price, 2) }}</span><a href="{{ route('food.show', $food->id) }}" class="btn-view">View dish</a></div></div>
+                <div class="menu-content"><h3>{{ $food->name }}</h3><p>{{ $food->description }}</p><div class="menu-footer">
+                    @if($food->activeOffer)<span class="price"><del>${{ number_format($food->price, 2) }}</del> <strong>${{ number_format($food->price * (1 - ($food->activeOffer->discount_percentage / 100)), 2) }}</strong><small>{{ rtrim(rtrim(number_format($food->activeOffer->discount_percentage, 2), '0'), '.') }}% OFF</small></span>
+                    @else<span class="price">${{ number_format($food->price, 2) }}</span>@endif
+                    <a href="{{ route('food.show', $food->id) }}" class="btn-view">View dish</a>
+                </div></div>
             </article>
         @empty
             <div class="empty-state"><h3>No dishes available right now</h3><p>Please check back soon.</p></div>
