@@ -13,7 +13,6 @@ return new class extends Migration
             $table->foreignId('offer_id')->constrained('offers')->cascadeOnDelete();
             $table->foreignId('food_id')->constrained('foods')->cascadeOnDelete();
             $table->timestamps();
-
             $table->unique(['food_id', 'offer_id']);
         });
     }
