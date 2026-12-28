@@ -4,7 +4,7 @@
 @section('content')
 <header class="admin-page-heading">
     <div><h1>Order #{{ $order->id }}</h1><p>Placed {{ $order->created_at?->format('d M Y, H:i') }}</p></div>
-    <a href="{{ route('show_orders') }}" class="btn btn-outline-secondary">Back to orders</a>
+    <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Back to orders</a>
 </header>
 <div class="row g-3 mb-4">
     <div class="col-md-4"><section class="card h-100"><div class="card-body"><div class="kpi-label">Customer</div><div class="fw-bold mt-2">{{ $order->user->name ?? $order->customer_name ?? 'Guest' }}</div><div class="small text-muted">{{ $order->customer_phone ?? ($order->user->phone ?? '—') }}</div></div></section></div>
