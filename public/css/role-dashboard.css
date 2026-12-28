@@ -23,3 +23,11 @@ body{margin:0;background:var(--role-paper);color:var(--role-ink);font-family:'DM
 
 .sidebar .sidebar-item{display:block;color:#d4dbd1;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600}
 .sidebar .sidebar-item-muted{color:#9da79c;font-size:12px}
+
+.dashboard-navbar h2 span{color:#a94f32}
+.dashboard-user{display:flex;align-items:center;gap:12px}
+.dashboard-role{padding:5px 9px;border-radius:999px;background:#eeece4;color:#596258;font-size:10px;text-transform:capitalize}
+.dashboard-user form{margin:0}
+.dashboard-user button{border:1px solid var(--role-line);border-radius:999px;padding:8px 13px;background:transparent;color:var(--role-ink);font-size:11px;font-weight:700;cursor:pointer}
+.dashboard-user button:hover{background:var(--role-ink);color:#fff}
+@media(max-width:600px){.dashboard-user{gap:7px}.dashboard-role{display:none}.dashboard-user button{padding:7px 10px}}
