@@ -20,7 +20,6 @@ return new class extends Migration
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_available')->default(true);
             $table->timestamps();
-
             $table->index(['is_available', 'is_featured']);
         });
     }
