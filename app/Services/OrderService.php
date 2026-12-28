@@ -89,7 +89,7 @@ class OrderService
                 ];
             }
 
-            $deliveryFee = $dto->type === 'delivery' ? 0 : 0;
+            $deliveryFee = $dto->type === 'delivery' ? 200.00 : 0.00;
             $total = round($subtotal - $discountTotal + $deliveryFee, 2);
 
             $order = Order::create([
