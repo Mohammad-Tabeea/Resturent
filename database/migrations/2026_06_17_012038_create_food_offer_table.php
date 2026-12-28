@@ -6,30 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('food_offer', function (Blueprint $table) {
-
             $table->id();
-
-            $table->foreignId('offer_id')
-                ->constrained('offers')
-                ->cascadeOnDelete();
-
-            $table->foreignId('food_id')
-                ->constrained('foods')
-                ->cascadeOnDelete();
-
+            $table->foreignId('offer_id')->constrained('offers')->cascadeOnDelete();
+            $table->foreignId('food_id')->constrained('foods')->cascadeOnDelete();
             $table->timestamps();
+
+            $table->unique(['food_id', 'offer_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('food_offer');
