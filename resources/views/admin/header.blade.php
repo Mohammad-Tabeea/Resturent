@@ -1,19 +1,7 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-<h4>Admin Dashboard</h4>
-
-<div>
-
-🔔 Notifications
-
-<span class="ms-3">
-
-{{Auth::user()->name}}
-
-</span>
-
-<img src="https://i.pravatar.cc/40" style="border-radius:50%;margin-left:10px">
-
-</div>
-
-</div>
+<header class="admin-topbar">
+    <div class="admin-topbar-title">Restaurant management / <strong>@yield('section-name', 'Overview')</strong></div>
+    <div class="admin-user">
+        <span>{{ Auth::user()->name }}</span>
+        <span class="admin-avatar" aria-hidden="true">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+    </div>
+</header>
