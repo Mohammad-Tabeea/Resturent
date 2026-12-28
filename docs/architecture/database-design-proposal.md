@@ -168,13 +168,24 @@ The source of truth for occupied tables is `active_table_assignments`. The UI ma
 7. Test migrations on a copy of existing data and from an empty database.
 8. Add concurrency, rollback, payment idempotency, cancellation, and historical-retention tests.
 
-## 8. Decisions still needed before migration implementation
+## 8. Confirmed rebuild strategy
 
-- Whether customers must authenticate to place orders, or guest checkout is supported. This determines whether `orders.user_id` can be nullable and how ownership is proven for guest orders.
-- Exact coupon requirements and whether current `offers` are sufficient or coupon codes are required.
-- Reservation time-window and table-allocation rules.
-- Whether delivery assignment is always manual or can be automatically assigned.
-- Whether dine-in payment is always collected after service (the current lifecycle proposal assumes yes).
-- Confirm actual database engine and whether the current schema contains persistent production data.
+The project owner confirmed that the current database contains no important data that must be preserved. Therefore, the schema may be rebuilt cleanly for the new design.
+
+- During the architecture implementation, existing migration files may be corrected or consolidated where appropriate, rather than adding unnecessary compatibility migrations for disposable development data.
+- The implementation must clearly warn that `php artisan migrate:fresh` drops all existing tables and data. It must not be run against any environment containing data the owner wants to keep.
+- The final migration set must build the complete schema from an empty database in a deterministic order, and its rollback behavior must be checked.
+- The configured default connection in `config/database.php` is MySQL, but environment variables can override it. The implementation should be tested against the actual deployment DB engine before relying on engine-specific constraints.
+
+## 9. Remaining design choices and recommended defaults
+
+To keep implementation moving, use these defaults unless a later product decision changes them:
+
+- **Checkout identity:** support guest checkout as well as authenticated customers. Store nullable `user_id` plus customer name/phone snapshots. Guest order lookup must use a high-entropy opaque tracking token (store only its hash), not a guessable order ID or phone number alone.
+- **Coupons:** keep the existing `offers` concept for display/promotional campaigns; implement coupon codes only if the product explicitly requires them in checkout. If required, use a dedicated coupon/redemption model and immutable discount snapshots.
+- **Reservations:** reservation is separate from active order occupancy. A reservation records a time interval and party size; table allocation must prevent overlapping confirmed reservations for the same table, using a transaction/locking strategy appropriate to the selected DB engine. Reservations do not count as active orders.
+- **Delivery assignment:** staff/manager assignment is manual initially; automatic assignment is deferred.
+- **Dine-in payment:** retain the approved lifecycle rule: service handoff first, then full cash collection, then automatic completion.
+- **Database engine:** MySQL is the repository default; verify the deployed engine and version before finalizing check constraints and concurrency tests.
 
 No PHP code or schema migration has been changed as part of this proposal.
