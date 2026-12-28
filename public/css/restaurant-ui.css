@@ -199,3 +199,10 @@ p{color:var(--ui-muted)}
 .success-card .btn-view{margin-top:22px}
 .admin-nav-disabled{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#859085;font-size:12px;opacity:.78}
 .admin-nav-disabled i{width:17px;text-align:center}.admin-nav-disabled small{margin-left:auto;font-size:9px;color:#aab5a8}
+
+.menu-icon{border:0;background:transparent;padding:5px 7px;line-height:1}
+.alert{padding:13px 16px;font-size:12px}
+.alert-danger{background:#f8e9e5;color:#8f3d2c;border:1px solid #efd2c8}
+.alert-success{background:#eaf0e7;color:#496044;border:1px solid #d5e0d0}
+.auth-foot a{color:var(--ui-accent);font-weight:700;text-decoration:none}
+.auth-foot a:hover{text-decoration:underline}
