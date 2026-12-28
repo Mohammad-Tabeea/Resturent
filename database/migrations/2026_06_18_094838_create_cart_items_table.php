@@ -17,7 +17,6 @@ return new class extends Migration
             $table->json('customizations')->nullable();
             $table->text('special_instructions')->nullable();
             $table->timestamps();
-
             $table->index(['cart_id', 'food_id']);
         });
     }
