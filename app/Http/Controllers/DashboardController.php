@@ -14,6 +14,10 @@ class DashboardController extends Controller
             return view('dashboard.admin');
         }
 
+        if ($user->hasRole('manager')) {
+            return view('dashboard.manager');
+        }
+
         if ($user->hasRole('chef')) {
             return view('dashboard.chef');
         }
