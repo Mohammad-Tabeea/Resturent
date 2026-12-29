@@ -142,6 +142,31 @@ class TableAndReservationTest extends TestCase
             ->assertDontSee('Inactive 1');
     }
 
+
+    public function test_checkout_preselects_a_valid_dine_in_table_from_the_availability_page(): void
+    {
+        $customer = $this->userWithRole('user');
+        $table = RestaurantTable::create(['name' => 'Checkout Table', 'capacity' => 2, 'is_active' => true]);
+
+        $this->actingAs($customer)
+            ->get(route('checkout', ['type' => 'dinein', 'table_id' => $table->id]))
+            ->assertOk()
+            ->assertSee('value="dinein" checked', false)
+            ->assertSee('value="' . $table->id . '" selected', false);
+    }
+
+    public function test_reservation_cannot_exceed_table_capacity(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $waiter = $this->userWithRole('waiter');
+        $table = RestaurantTable::create(['name' => 'Small Table', 'capacity' => 2, 'is_active' => true]);
+        $data = $this->reservationData($table, '2027-01-04 18:00:00', '2027-01-04 19:00:00');
+        $data['party_size'] = 3;
+
+        app(ReservationService::class)->create($data, $waiter);
+    }
+
     private function userWithRole(string $role): User
     {
         $user = User::factory()->create(['status' => 'active']);
