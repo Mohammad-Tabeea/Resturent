@@ -110,9 +110,9 @@ class OrderLifecycleService
                 throw new AuthorizationException('You are not allowed to cancel this order.');
             }
 
-            if (in_array($order->status, ['completed', 'cancelled'], true)) {
+            if (!in_array($order->status, ['received', 'preparing', 'ready'], true)) {
                 throw ValidationException::withMessages([
-                    'status' => 'A completed or cancelled order cannot be cancelled.',
+                    'status' => 'This order can no longer be cancelled at its current stage.',
                 ]);
             }
 
