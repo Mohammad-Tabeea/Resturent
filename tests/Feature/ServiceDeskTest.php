@@ -59,7 +59,7 @@ class ServiceDeskTest extends TestCase
             ->get(route('service-desk.index'))
             ->assertOk()
             ->assertSee($order->order_number)
-            ->assertSee('Collect cash & complete');
+            ->assertSee('Collect cash and complete');
 
         $this->post(route('orders.complete', $order))
             ->assertRedirect();
