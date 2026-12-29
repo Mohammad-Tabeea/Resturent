@@ -106,6 +106,53 @@ class DeliveryManagementTest extends TestCase
             ->assertDontSee($otherOrder->order_number);
     }
 
+
+    public function test_assigned_courier_can_start_the_delivery_and_pickup_is_timestamped(): void
+    {
+        $courier = $this->userWithRole('delivery');
+        $order = $this->makeDeliveryOrder();
+
+        DeliveryAssignment::create([
+            'order_id' => $order->id,
+            'courier_user_id' => $courier->id,
+            'assigned_at' => now(),
+        ]);
+
+        app(OrderLifecycleService::class)->transition($order, $courier, 'out_for_delivery');
+
+        $this->assertSame('out_for_delivery', $order->fresh()->status);
+        $this->assertNotNull($order->fresh()->deliveryAssignment->accepted_at);
+        $this->assertNotNull($order->fresh()->deliveryAssignment->picked_up_at);
+    }
+
+    public function test_courier_cannot_start_another_couriers_delivery(): void
+    {
+        $this->expectException(AuthorizationException::class);
+
+        $courier = $this->userWithRole('delivery');
+        $assignedCourier = $this->userWithRole('delivery');
+        $order = $this->makeDeliveryOrder();
+
+        DeliveryAssignment::create([
+            'order_id' => $order->id,
+            'courier_user_id' => $assignedCourier->id,
+            'assigned_at' => now(),
+        ]);
+
+        app(OrderLifecycleService::class)->transition($order, $courier, 'out_for_delivery');
+    }
+
+    public function test_inactive_delivery_user_cannot_receive_an_assignment(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $manager = $this->userWithRole('manager');
+        $courier = $this->userWithRole('delivery');
+        $courier->update(['status' => 'inactive']);
+
+        app(DeliveryAssignmentService::class)->assign($this->makeDeliveryOrder(), $courier, $manager);
+    }
+
     private function userWithRole(string $role): User
     {
         $user = User::factory()->create(['status' => 'active']);
