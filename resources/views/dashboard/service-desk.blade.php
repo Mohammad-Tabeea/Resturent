@@ -72,7 +72,7 @@
                         <div><div class="small text-muted">Full cash amount</div><strong>{{ number_format((float) $order->total, 2) }} SYP</strong></div>
                         <form method="POST" action="{{ route('orders.complete', $order) }}" onsubmit="return confirm('Confirm full cash collection for this order?')">
                             @csrf
-                            <button class="btn btn-primary" type="submit">Collect cash & complete</button>
+                            <button class="btn btn-primary" type="submit">Collect cash and complete</button>
                         </form>
                     </div>
                 </article>
