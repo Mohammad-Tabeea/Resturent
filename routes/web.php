@@ -13,6 +13,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderLifecycleController;
 use App\Http\Controllers\DeliveryManagementController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\KitchenDisplayController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TableController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,10 @@ Route::get('/reset-password', [AuthPageController::class, 'resetPassword'])->nam
 Route::get('/verify-email', [AuthPageController::class, 'verifyEmail'])->name('verify-email');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+
+Route::get('/kitchen', [KitchenDisplayController::class, 'index'])
+    ->middleware(['auth', 'role:admin|manager|chef'])
+    ->name('kitchen.index');
 
 Route::middleware(['auth', 'role:admin|manager|chef|waiter|delivery'])
     ->prefix('orders/{order}')
