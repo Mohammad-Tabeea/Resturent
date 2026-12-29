@@ -35,6 +35,13 @@ class OrderLifecycleService
             $order->status = $toStatus;
             $order->save();
 
+            if ($toStatus === 'out_for_delivery' && $order->deliveryAssignment) {
+                $order->deliveryAssignment->update([
+                    'accepted_at' => $order->deliveryAssignment->accepted_at ?? now(),
+                    'picked_up_at' => now(),
+                ]);
+            }
+
             if ($toStatus === 'delivered' && $order->deliveryAssignment) {
                 $order->deliveryAssignment->update(['delivered_at' => now()]);
             }
@@ -157,8 +164,13 @@ class OrderLifecycleService
             'served' => $order->type === 'dinein'
                 && ($isAdminOrManager || $actor->hasRole('waiter')),
             'out_for_delivery' => $order->type === 'delivery'
-                && $isAdminOrManager
-                && $order->deliveryAssignment?->courier_user_id !== null,
+                && (
+                    $isAdminOrManager
+                    || (
+                        $actor->hasRole('delivery')
+                        && (int) $order->deliveryAssignment?->courier_user_id === (int) $actor->id
+                    )
+                ),
             'delivered' => $order->type === 'delivery'
                 && (
                     $isAdminOrManager
