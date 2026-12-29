@@ -9,5 +9,6 @@
     <a class="card" href="{{ route('admin.orders.index') }}" style="text-decoration:none"><strong>Delivery operations</strong><p>Assign couriers and monitor delivery orders.</p></a>
     <a class="card" href="{{ route('admin.analytics.index') }}" style="text-decoration:none"><strong>Analytics</strong><p>Review revenue, orders, cancellations and best-selling dishes.</p></a>
     <a class="card" href="{{ route('kitchen.index') }}" style="text-decoration:none"><strong>Kitchen display</strong><p>Monitor incoming orders and preparation progress.</p></a>
+    <a class="card" href="{{ route('service-desk.index') }}" style="text-decoration:none"><strong>Service desk</strong><p>Serve dine-in orders and record full cash payments.</p></a>
 </div>
 @endsection
