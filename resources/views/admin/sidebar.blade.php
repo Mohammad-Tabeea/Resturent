@@ -10,6 +10,8 @@
         <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="fa fa-truck"></i> Delivery orders</a>
         <a href="{{ route('kitchen.index') }}" class="{{ request()->routeIs('kitchen.*') ? 'active' : '' }}"><i class="fa fa-display"></i> Kitchen display</a>
         <a href="{{ route('service-desk.index') }}" class="{{ request()->routeIs('service-desk.*') ? 'active' : '' }}"><i class="fa fa-cash-register"></i> Service desk</a>
+        <a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.*') ? 'active' : '' }}"><i class="fa fa-chair"></i> Tables</a>
+        <a href="{{ route('reservations.index') }}" class="{{ request()->routeIs('reservations.*') ? 'active' : '' }}"><i class="fa fa-calendar-check"></i> Reservations</a>
     </nav>
     <div class="admin-nav-label mt-4">More tools</div>
     <div class="admin-nav">
