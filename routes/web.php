@@ -11,6 +11,7 @@ use App\Http\Controllers\OfferPageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderLifecycleController;
+use App\Http\Controllers\DeliveryManagementController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TableController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/offers/{offer}/activate', [OfferController::class, 'activate'])->name('offers.activate');
     Route::post('/offers/{offer}/cancel', [OfferController::class, 'cancel'])->name('offers.cancel');
     Route::delete('/offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');
+});
+
+
+Route::middleware(['auth', 'role:admin|manager'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/orders', [DeliveryManagementController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [DeliveryManagementController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/delivery-assignment', [DeliveryManagementController::class, 'assign'])
+        ->name('orders.delivery-assignment');
 });
 
 Route::post('/register', [AuthController::class, 'register'])->name('register');
