@@ -6,13 +6,14 @@
         <a href="{{ route('admin.offers.index') }}">Offers</a>
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
         <a href="{{ route('admin.analytics.index') }}">Analytics</a>
+        <a href="{{ route('kitchen.index') }}">Kitchen display</a>
     @endrole
     @role('manager')
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
+        <a href="{{ route('kitchen.index') }}">Kitchen display</a>
     @endrole
     @role('chef')
-        <span class="sidebar-item">Menu overview</span>
-        <span class="sidebar-item sidebar-item-muted">Kitchen queue · Coming soon</span>
+        <a href="{{ route('kitchen.index') }}">Kitchen display</a>
     @endrole
     @role('delivery')
         <a href="{{ route('dashboard') }}">My deliveries</a>

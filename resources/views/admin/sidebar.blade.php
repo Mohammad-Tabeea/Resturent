@@ -8,6 +8,7 @@
             <a href="{{ route('admin.offers.index') }}" class="{{ request()->routeIs('admin.offers.*') ? 'active' : '' }}"><i class="fa fa-tags"></i> Offers</a>
         @endrole
         <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="fa fa-truck"></i> Delivery orders</a>
+        <a href="{{ route('kitchen.index') }}" class="{{ request()->routeIs('kitchen.*') ? 'active' : '' }}"><i class="fa fa-display"></i> Kitchen display</a>
     </nav>
     <div class="admin-nav-label mt-4">More tools</div>
     <div class="admin-nav">

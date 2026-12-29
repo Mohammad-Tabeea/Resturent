@@ -5,5 +5,6 @@
 <p style="color:var(--role-muted);margin:-12px 0 22px">Coordinate delivery dispatch and monitor orders ready for handoff.</p>
 <div class="cards">
     <a class="card" href="{{ route('admin.orders.index') }}" style="text-decoration:none"><strong>Delivery orders</strong><p>Assign active couriers and follow delivery progress.</p></a>
+    <a class="card" href="{{ route('kitchen.index') }}" style="text-decoration:none"><strong>Kitchen display</strong><p>Monitor incoming orders and preparation progress.</p></a>
 </div>
 @endsection
