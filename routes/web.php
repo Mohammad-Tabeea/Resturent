@@ -10,6 +10,7 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OfferPageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderLifecycleController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TableController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,22 @@ Route::get('/reset-password', [AuthPageController::class, 'resetPassword'])->nam
 Route::get('/verify-email', [AuthPageController::class, 'verifyEmail'])->name('verify-email');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+
+Route::middleware(['auth', 'role:admin|manager|chef|waiter|delivery'])
+    ->prefix('orders/{order}')
+    ->name('orders.')
+    ->group(function () {
+        Route::post('/transition', [OrderLifecycleController::class, 'transition'])
+            ->name('transition');
+    });
+
+Route::middleware(['auth', 'role:admin|manager|cashier'])
+    ->post('/orders/{order}/complete', [OrderLifecycleController::class, 'complete'])
+    ->name('orders.complete');
+
+Route::middleware(['auth', 'role:admin|manager'])
+    ->post('/orders/{order}/cancel', [OrderLifecycleController::class, 'cancel'])
+    ->name('orders.cancel');
 
 Route::middleware('auth')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
