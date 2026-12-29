@@ -15,6 +15,8 @@ use App\Http\Controllers\DeliveryManagementController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\KitchenDisplayController;
 use App\Http\Controllers\ServiceDeskController;
+use App\Http\Controllers\TableManagementController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TableController;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +74,18 @@ Route::get('/kitchen', [KitchenDisplayController::class, 'index'])
 Route::get('/service-desk', [ServiceDeskController::class, 'index'])
     ->middleware(['auth', 'role:admin|manager|waiter|cashier'])
     ->name('service-desk.index');
+
+Route::middleware(['auth', 'role:admin|manager'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/tables', [TableManagementController::class, 'index'])->name('tables.index');
+    Route::post('/tables', [TableManagementController::class, 'store'])->name('tables.store');
+    Route::put('/tables/{table}', [TableManagementController::class, 'update'])->name('tables.update');
+});
+
+Route::middleware(['auth', 'role:admin|manager|waiter'])->group(function () {
+    Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::post('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+});
 
 Route::middleware(['auth', 'role:admin|manager|chef|waiter|delivery'])
     ->prefix('orders/{order}')
