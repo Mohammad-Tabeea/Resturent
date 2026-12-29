@@ -6,5 +6,6 @@
 <div class="cards">
     <a class="card" href="{{ route('admin.orders.index') }}" style="text-decoration:none"><strong>Delivery orders</strong><p>Assign active couriers and follow delivery progress.</p></a>
     <a class="card" href="{{ route('kitchen.index') }}" style="text-decoration:none"><strong>Kitchen display</strong><p>Monitor incoming orders and preparation progress.</p></a>
+    <a class="card" href="{{ route('service-desk.index') }}" style="text-decoration:none"><strong>Service desk</strong><p>Serve dine-in orders and record full cash payments.</p></a>
 </div>
 @endsection
