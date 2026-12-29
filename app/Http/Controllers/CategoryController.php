@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Services\CategoryService;
 use App\DTOs\CategoryDTO;
+use App\Support\StorefrontCache;
 
 class CategoryController extends Controller
 {
@@ -30,6 +31,7 @@ class CategoryController extends Controller
         );
 
         $category = $this->service->create($dto);
+        StorefrontCache::invalidate();
 
         return redirect()
             ->with(
@@ -51,6 +53,7 @@ class CategoryController extends Controller
         );
 
         $this->service->update($category, $dto);
+        StorefrontCache::invalidate();
 
         return redirect()
             ->with(
@@ -62,6 +65,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $this->service->delete($category);
+        StorefrontCache::invalidate();
 
         return redirect()
             ->with(
