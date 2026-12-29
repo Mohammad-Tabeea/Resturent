@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::resource('foods', FoodController::class);
-Route::resource('categories', CategoryController::class);
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    // Catalog management is restricted to administrators.
+    Route::resource('foods', FoodController::class)->except(['show']);
+    Route::resource('categories', CategoryController::class);
+});
 
 Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
 Route::get('/menu/category/{slug}', [MenuController::class, 'category'])->name('menu.category');
