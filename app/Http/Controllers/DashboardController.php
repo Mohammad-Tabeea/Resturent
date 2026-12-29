@@ -41,6 +41,10 @@ class DashboardController extends Controller
             return view('dashboard.delivery', compact('activeAssignments', 'completedAssignments'));
         }
 
+        if ($user->hasAnyRole(['waiter', 'cashier'])) {
+            return redirect()->route('service-desk.index');
+        }
+
         if ($user->hasRole('accountant')) {
             return view('dashboard.accountant');
         }
