@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\DTOs\OrderDTO;
 use App\Events\OrderPlaced;
 use App\Models\ActiveTableAssignment;
 use App\Models\Cart;
-use App\Models\Food;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\RestaurantTable;
