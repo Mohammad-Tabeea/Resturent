@@ -1,7 +1,7 @@
 @extends('components.layouts.dashboard')
 @section('title', 'Service desk | Foodia')
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2>Service desk</h2><a href="{{ route('reservations.index') }}" class="btn btn-outline-secondary">Manage reservations</a></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2>Service desk</h2>@if(auth()->user()->hasAnyRole(['admin', 'manager', 'waiter']))<a href="{{ route('reservations.index') }}" class="btn btn-outline-secondary">Manage reservations</a>@endif</div>
 <p style="color:var(--role-muted);margin:-12px 0 22px">Dine-in handoff and full cash collection.</p>
 
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
