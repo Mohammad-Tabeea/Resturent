@@ -7,6 +7,6 @@
     <a class="card" href="{{ route('foods.index') }}" style="text-decoration:none">Menu items <p>Browse the current restaurant menu.</p></a>
     <a class="card" href="{{ route('admin.offers.index') }}" style="text-decoration:none">Offers <p>Create and manage product promotions.</p></a>
     <a class="card" href="{{ route('admin.orders.index') }}" style="text-decoration:none"><strong>Delivery operations</strong><p>Assign couriers and monitor delivery orders.</p></a>
-    <div class="card"><strong>Analytics</strong><p>Reporting will be available when verified analytics data is connected.</p></div>
+    <a class="card" href="{{ route('admin.analytics.index') }}" style="text-decoration:none"><strong>Analytics</strong><p>Review revenue, orders, cancellations and best-selling dishes.</p></a>
 </div>
 @endsection
