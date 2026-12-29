@@ -24,6 +24,12 @@ class AnalyticsReportTest extends TestCase
         Role::findOrCreate('admin', 'web');
     }
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     public function test_analytics_report_uses_real_paid_orders_and_order_snapshots(): void
     {
         Carbon::setTestNow('2026-12-29 12:00:00');
