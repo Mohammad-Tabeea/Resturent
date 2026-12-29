@@ -64,7 +64,7 @@ class AnalyticsReportTest extends TestCase
             ->assertOk()
             ->assertSee('250.00')
             ->assertSee('Chicken Shawarma')
-            ->assertSee('50%')
+            ->assertSee('50.0%')
             ->assertSee('Delivery');
     }
 
