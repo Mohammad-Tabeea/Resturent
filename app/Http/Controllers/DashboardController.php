@@ -19,7 +19,7 @@ class DashboardController extends Controller
         }
 
         if ($user->hasRole('chef')) {
-            return view('dashboard.chef');
+            return redirect()->route('kitchen.index');
         }
 
         if ($user->hasRole('delivery')) {
