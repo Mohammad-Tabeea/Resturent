@@ -144,6 +144,26 @@ class DeliveryManagementTest extends TestCase
         app(OrderLifecycleService::class)->transition($order, $courier, 'out_for_delivery');
     }
 
+    public function test_manager_cannot_start_a_delivery_without_a_courier_assignment(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $manager = $this->userWithRole('manager');
+        $order = $this->makeDeliveryOrder();
+
+        app(OrderLifecycleService::class)->transition($order, $manager, 'out_for_delivery');
+    }
+
+    public function test_admin_cannot_mark_a_delivery_delivered_without_a_courier_assignment(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $admin = $this->userWithRole('admin');
+        $order = $this->makeDeliveryOrder('out_for_delivery');
+
+        app(OrderLifecycleService::class)->transition($order, $admin, 'delivered');
+    }
+
     public function test_inactive_delivery_user_cannot_receive_an_assignment(): void
     {
         $this->expectException(ValidationException::class);
