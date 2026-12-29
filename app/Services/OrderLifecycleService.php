@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\OrderStatusChanged;
 use App\Models\ActiveTableAssignment;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -47,6 +48,7 @@ class OrderLifecycleService
             }
 
             $this->recordStatusChange($order, $actor, $fromStatus, $toStatus, $reason);
+            $this->dispatchStatusChangedAfterCommit($order->id, $fromStatus, $toStatus);
 
             return $order->fresh(['items', 'table', 'deliveryAssignment']);
         }, 3);
@@ -99,6 +101,7 @@ class OrderLifecycleService
                 'Cash payment collected.',
                 ['payment_id' => $payment->id, 'amount' => (string) $payment->amount]
             );
+            $this->dispatchStatusChangedAfterCommit($order->id, $fromStatus, 'completed');
 
             ActiveTableAssignment::query()
                 ->where('order_id', $order->id)
@@ -138,6 +141,7 @@ class OrderLifecycleService
             ]);
 
             $this->recordStatusChange($order, $actor, $fromStatus, 'cancelled', $reason);
+            $this->dispatchStatusChangedAfterCommit($order->id, $fromStatus, 'cancelled');
 
             ActiveTableAssignment::query()
                 ->where('order_id', $order->id)
@@ -197,6 +201,16 @@ class OrderLifecycleService
         if (!$allowed) {
             throw new AuthorizationException('You are not allowed to perform this order status transition.');
         }
+    }
+
+    private function dispatchStatusChangedAfterCommit(int $orderId, string $fromStatus, string $toStatus): void
+    {
+        DB::afterCommit(static function () use ($orderId, $fromStatus, $toStatus): void {
+            $order = Order::query()->with('user')->find($orderId);
+            if ($order) {
+                OrderStatusChanged::dispatch($order, $fromStatus, $toStatus);
+            }
+        });
     }
 
     private function recordStatusChange(

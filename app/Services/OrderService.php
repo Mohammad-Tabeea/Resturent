@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\DTOs\OrderDTO;
+use App\Events\OrderPlaced;
 use App\Models\ActiveTableAssignment;
 use App\Models\Cart;
-use App\Models\Food;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\RestaurantTable;
@@ -26,9 +26,7 @@ class OrderService
                 ->first();
 
             if (!$cart || $cart->items->isEmpty()) {
-                throw ValidationException::withMessages([
-                    'cart' => 'Your cart is empty.',
-                ]);
+                throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
             }
 
             $table = null;
@@ -38,11 +36,8 @@ class OrderService
                     ->lockForUpdate()
                     ->findOrFail($dto->table_id);
 
-                if (ActiveTableAssignment::query()
-                    ->where('restaurant_table_id', $table->id)->exists()) {
-                    throw ValidationException::withMessages([
-                        'table_id' => 'This table is already occupied.',
-                    ]);
+                if (ActiveTableAssignment::query()->where('restaurant_table_id', $table->id)->exists()) {
+                    throw ValidationException::withMessages(['table_id' => 'This table is already occupied.']);
                 }
             }
 
@@ -53,16 +48,12 @@ class OrderService
             foreach ($cart->items as $cartItem) {
                 $food = $cartItem->food;
                 if (!$food || !$food->is_available) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'A product in your cart is no longer available.',
-                    ]);
+                    throw ValidationException::withMessages(['cart' => 'A product in your cart is no longer available.']);
                 }
 
                 $size = $cartItem->foodSize;
                 if ($size && (int) $size->food_id !== (int) $food->id) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'A selected size does not belong to its product.',
-                    ]);
+                    throw ValidationException::withMessages(['cart' => 'A selected size does not belong to its product.']);
                 }
 
                 $originalUnitPrice = (float) ($size?->price ?? $food->price);
@@ -75,7 +66,6 @@ class OrderService
 
                 $subtotal += $lineOriginal;
                 $discountTotal += $lineDiscount;
-
                 $pricedItems[] = [
                     'cart_item' => $cartItem,
                     'food' => $food,
@@ -152,6 +142,14 @@ class OrderService
             }
 
             $cart->items()->delete();
+
+            $orderId = $order->id;
+            DB::afterCommit(static function () use ($orderId): void {
+                $placedOrder = Order::query()->with('user')->find($orderId);
+                if ($placedOrder) {
+                    OrderPlaced::dispatch($placedOrder);
+                }
+            });
 
             return $order->load('items');
         }, 3);
