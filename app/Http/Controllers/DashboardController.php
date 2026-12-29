@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DeliveryAssignment;
+
 class DashboardController extends Controller
 {
     public function index()
@@ -12,13 +14,33 @@ class DashboardController extends Controller
             return view('dashboard.admin');
         }
 
+        if ($user->hasRole('manager')) {
+            return view('dashboard.manager');
+        }
+
         if ($user->hasRole('chef')) {
             return view('dashboard.chef');
         }
 
         if ($user->hasRole('delivery')) {
-            return view('dashboard.delivery');
+            $activeAssignments = DeliveryAssignment::query()
+                ->with(['order.user', 'order.items'])
+                ->where('courier_user_id', $user->id)
+                ->whereHas('order', fn ($query) => $query->whereIn('status', ['ready', 'out_for_delivery']))
+                ->orderBy('assigned_at')
+                ->get();
+
+            $completedAssignments = DeliveryAssignment::query()
+                ->with(['order.user'])
+                ->where('courier_user_id', $user->id)
+                ->whereHas('order', fn ($query) => $query->whereIn('status', ['delivered', 'completed']))
+                ->latest('updated_at')
+                ->limit(30)
+                ->get();
+
+            return view('dashboard.delivery', compact('activeAssignments', 'completedAssignments'));
         }
+
         if ($user->hasRole('accountant')) {
             return view('dashboard.accountant');
         }
