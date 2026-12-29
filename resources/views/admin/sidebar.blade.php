@@ -11,7 +11,7 @@
     </nav>
     <div class="admin-nav-label mt-4">More tools</div>
     <div class="admin-nav">
-        <span class="admin-nav-disabled"><i class="fa fa-chart-line"></i> Analytics <small>Coming next</small></span>
+        <a href="{{ route('admin.analytics.index') }}" class="{{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}"><i class="fa fa-chart-line"></i> Analytics</a>
     </div>
     <div class="admin-sidebar-bottom">
         <form action="{{ route('logout') }}" method="POST">@csrf<button type="submit"><i class="fa fa-arrow-right-from-bracket me-2"></i> Sign out</button></form>
