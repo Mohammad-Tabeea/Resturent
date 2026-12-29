@@ -5,7 +5,7 @@
         <a href="{{ route('foods.index') }}">Menu items</a>
         <a href="{{ route('admin.offers.index') }}">Offers</a>
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
-        <span class="sidebar-item sidebar-item-muted">Analytics · Not connected</span>
+        <a href="{{ route('admin.analytics.index') }}">Analytics</a>
     @endrole
     @role('manager')
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
