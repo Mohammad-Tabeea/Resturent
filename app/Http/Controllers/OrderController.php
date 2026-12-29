@@ -17,7 +17,14 @@ class OrderController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('food.checkout', compact('tables'));
+        $selectedType = request()->query('type') === 'dinein' ? 'dinein' : 'delivery';
+        $selectedTableId = request()->integer('table_id');
+
+        if (!$selectedTableId || !$tables->contains('id', $selectedTableId)) {
+            $selectedTableId = null;
+        }
+
+        return view('food.checkout', compact('tables', 'selectedType', 'selectedTableId'));
     }
 
     public function store(OrderRequest $request, OrderService $service)
