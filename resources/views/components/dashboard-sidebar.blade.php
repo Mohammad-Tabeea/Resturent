@@ -7,6 +7,7 @@
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
         <a href="{{ route('admin.analytics.index') }}">Analytics</a>
         <a href="{{ route('kitchen.index') }}">Kitchen display</a>
+        <a href="{{ route('service-desk.index') }}">Service desk</a>
     @endrole
     @role('manager')
         <a href="{{ route('admin.orders.index') }}">Delivery orders</a>
@@ -14,6 +15,12 @@
     @endrole
     @role('chef')
         <a href="{{ route('kitchen.index') }}">Kitchen display</a>
+    @endrole
+    @role('waiter')
+        <a href="{{ route('service-desk.index') }}">Service desk</a>
+    @endrole
+    @role('cashier')
+        <a href="{{ route('service-desk.index') }}">Cash collection</a>
     @endrole
     @role('delivery')
         <a href="{{ route('dashboard') }}">My deliveries</a>

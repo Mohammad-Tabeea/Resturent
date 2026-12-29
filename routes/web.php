@@ -14,6 +14,7 @@ use App\Http\Controllers\OrderLifecycleController;
 use App\Http\Controllers\DeliveryManagementController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\KitchenDisplayController;
+use App\Http\Controllers\ServiceDeskController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TableController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('aut
 Route::get('/kitchen', [KitchenDisplayController::class, 'index'])
     ->middleware(['auth', 'role:admin|manager|chef'])
     ->name('kitchen.index');
+
+Route::get('/service-desk', [ServiceDeskController::class, 'index'])
+    ->middleware(['auth', 'role:admin|manager|waiter|cashier'])
+    ->name('service-desk.index');
 
 Route::middleware(['auth', 'role:admin|manager|chef|waiter|delivery'])
     ->prefix('orders/{order}')
