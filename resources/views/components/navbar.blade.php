@@ -5,7 +5,7 @@
         <li><a href="{{ route('menu.index') }}" class="{{ request()->routeIs('menu.*', 'food.show') ? 'active' : '' }}">Menu</a></li>
         @auth
             <li><a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'active' : '' }}">Basket</a></li>
-            @if(auth()->user()->hasAnyRole(['admin', 'chef', 'delivery', 'accountant']))
+            @if(auth()->user()->hasAnyRole(['admin', 'manager', 'chef', 'delivery', 'accountant']))
                 <li><a href="{{ route('dashboard') }}">Workspace</a></li>
             @endif
         @endauth
