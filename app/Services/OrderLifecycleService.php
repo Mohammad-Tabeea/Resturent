@@ -159,6 +159,18 @@ class OrderLifecycleService
 
         $isAdminOrManager = $actor->hasAnyRole(['admin', 'manager']);
 
+        // Every delivery transition requires a real courier assignment,
+        // including transitions performed by an administrator or manager.
+        if (in_array($toStatus, ['out_for_delivery', 'delivered'], true)) {
+            $assignment = $order->deliveryAssignment;
+
+            if (!$assignment || !$assignment->courier_user_id) {
+                throw ValidationException::withMessages([
+                    'delivery_assignment' => 'A courier must be assigned before the delivery can proceed.',
+                ]);
+            }
+        }
+
         $allowed = match ($toStatus) {
             'preparing', 'ready' => $isAdminOrManager || $actor->hasRole('chef'),
             'served' => $order->type === 'dinein'
